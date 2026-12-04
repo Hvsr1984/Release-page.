@@ -1,5 +1,6 @@
 dist/
 node_modules/
+.vercel
 .env*
 *.mp4
 *.mov

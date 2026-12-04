@@ -1,5 +1,7 @@
 import { release, chapters, chapterAt } from './release.js'
 import { createAtmosphere } from './atmosphere.js'
+import { createRainSystem } from './rain.js'
+import { createParallax } from './parallax.js'
 import { initSite } from './site.js'
 
 const $ = id => document.getElementById(id)
@@ -29,13 +31,20 @@ const cueCards = chapterList.map((button, index) => ({
   time: button.querySelector('.cue-time'),
 }))
 const mediaQuery = matchMedia('(prefers-reduced-motion: reduce)')
-const atmosphere = createAtmosphere(video, $('atmosphere'), mediaQuery)
+const rain = createRainSystem($('rain-canvas'), journey, mediaQuery)
+const entranceParallax = createParallax(gate, mediaQuery)
+const releaseParallax = createParallax(document.querySelector('.release-art'), mediaQuery)
+const atmosphere = createAtmosphere(video, $('atmosphere'), mediaQuery, ({ attack }) => {
+  if (entered && ending.hidden && chapters[active]?.rain > 0) rain.pulse(attack)
+})
 const clamp = (value, max, min = 0) => Math.min(max, Math.max(min, value))
 let pendingTime = linkedTime()
 let active = -1
 let objectUrl = ''
 let noticeTimer = 0
 let controlsTimer = 0
+let endingRainTimer = 0
+const introTimers = []
 let entered = false
 let entering = false
 let needsFile = false
@@ -72,7 +81,7 @@ function revealChapter(chapter) {
   const mask = document.createElement('div')
   mask.className = 'reveal-mask'
   const heading = document.createElement('strong')
-  heading.textContent = chapter.label
+  heading.textContent = chapter.label + '.'
   const copy = document.createElement('p')
   copy.textContent = chapter.copy
   mask.append(heading)
@@ -90,6 +99,7 @@ function render() {
     screen.dataset.chapter = chapter.slug
     screen.style.setProperty('--chapter-accent', chapter.accent)
     atmosphere.setChapter(chapter)
+    if (entered && ending.hidden) rain.setIntensity(chapter.rain ?? 0)
     $('chapter-counter').textContent = chapter.numeral + ' / IV'
     $('chapter-title').textContent = chapter.label
     cueCards.forEach(({button}, i) => {
@@ -169,9 +179,11 @@ function setTime(seconds) {
   video.currentTime = clamp(pendingTime, duration())
   pendingTime = null
   if (video.currentTime < duration()) {
+    clearTimeout(endingRainTimer)
     ending.hidden = true
     controls.inert = false
     toggle.inert = false
+    if (entered) rain.setIntensity(chapters[active]?.rain ?? 0)
   }
   render()
 }
@@ -195,14 +207,47 @@ function startExperience(withSound, keyboard = false) {
 enter.addEventListener('click', event => startExperience(true, !event.detail))
 mutedEntry.addEventListener('click', event => startExperience(false, !event.detail))
 
+function clearIntroTimers() {
+  while (introTimers.length) clearTimeout(introTimers.pop())
+}
+
+function runOpeningChoreography() {
+  clearIntroTimers()
+  if (mediaQuery.matches) {
+    gate.dataset.stage = 'ready'
+    rain.setIntensity(0)
+    return
+  }
+  gate.dataset.stage = 'intro'
+  rain.setIntensity(0)
+  introTimers.push(
+    setTimeout(() => {
+      if (!entered) gate.dataset.stage = 'forest'
+    }, 350),
+    setTimeout(() => {
+      if (!entered) {
+        gate.dataset.stage = 'poster'
+        rain.setIntensity(0.52)
+      }
+    }, 1150),
+    setTimeout(() => {
+      if (!entered) gate.dataset.stage = 'ready'
+    }, 2050),
+  )
+}
+
 function finishEntrance() {
   const moveFocus = keyboardEntry || gate.contains(document.activeElement)
+  clearIntroTimers()
+  gate.dataset.stage = 'ready'
   entered = true
   setEntering(false)
+  entranceParallax.setEnabled(false)
   player.inert = false
   panel.inert = false
   journey.dataset.entered = ''
   gate.inert = true
+  rain.setIntensity(chapters[active]?.rain ?? 0)
   if (moveFocus) player.focus({ preventScroll: true })
   revealChapter(chapters[active])
 }
@@ -318,6 +363,9 @@ effects.addEventListener('click', () => {
   effects.setAttribute('aria-pressed', String(enabled))
   journey.classList.toggle('effects-off', !enabled)
   atmosphere.setEnabled(enabled)
+  rain.setEnabled(enabled)
+  releaseParallax.setEnabled(enabled)
+  if (!entered) entranceParallax.setEnabled(enabled)
 })
 
 const desktopFullscreen = document.fullscreenEnabled && journey.requestFullscreen
@@ -345,12 +393,19 @@ video.addEventListener('ended', () => {
   ending.hidden = false
   controls.inert = true
   toggle.inert = true
+  clearTimeout(endingRainTimer)
+  rain.setIntensity(0.42)
+  endingRainTimer = setTimeout(() => {
+    if (!ending.hidden) rain.setIntensity(0.14)
+  }, 4500)
   if (screen.contains(document.activeElement)) $('replay').focus({ preventScroll: true })
 })
 
 function replay() {
+  clearTimeout(endingRainTimer)
   atmosphere.reset()
   setTime(0)
+  rain.setIntensity(chapters[0]?.rain ?? 0)
   if (active === 0 && !$('chapter-overlay').children.length) revealChapter(chapters[0])
   player.focus({ preventScroll: true })
   if (!video.muted) atmosphere.unlock()
@@ -435,6 +490,7 @@ $('share').addEventListener('click', async () => {
 })
 
 initSite()
+runOpeningChoreography()
 if (video.error || !video.getAttribute('src')) showMediaError()
 syncMetadata()
 syncSound()

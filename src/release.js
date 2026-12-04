@@ -1,16 +1,18 @@
 export const release = Object.freeze({
   title: 'Veezha Veera',
   film: 'OM – Chapter 1: Udhiram – The Blood Wood',
+  posterSubtitle: 'Chapter — Mudhirathum Blood Moon',
+  theatricalDate: '16.10.26',
   duration: 238.292,
   localBytes: 122312565,
   localPath: './private-media/veezha-veera.mp4',
 })
 
 export const chapters = [
-  { label: 'The Entrance', numeral: 'I', slug: 'entrance', at: 0, copy: 'Every awakening begins in silence.', accent: '#e3a092', tint: '157 61 54', intensity: .58 },
-  { label: 'The Blood Wood', numeral: 'II', slug: 'blood-wood', at: 40, copy: 'Into the heart of the unknown.', accent: '#ed9181', tint: '187 49 43', intensity: .86 },
-  { label: 'The Storm', numeral: 'III', slug: 'storm', at: 110, copy: 'When silence turns into fury.', accent: '#b4cdd6', tint: '79 132 158', intensity: 1 },
-  { label: 'The Awakening', numeral: 'IV', slug: 'awakening', at: 140, copy: 'The fire within rises.', accent: '#f6c3a2', tint: '203 108 63', intensity: .79 },
+  { label: 'The Entrance', numeral: 'I', slug: 'entrance', at: 0, copy: 'Every awakening begins in silence.', accent: '#d88675', tint: '116 25 30', intensity: .56, rain: 0 },
+  { label: 'The Blood Wood', numeral: 'II', slug: 'blood-wood', at: 40, copy: 'Into the heart of the unknown.', accent: '#e38079', tint: '172 41 45', intensity: .88, rain: 0 },
+  { label: 'The Storm', numeral: 'III', slug: 'storm', at: 110, copy: 'When silence turns into fury.', accent: '#9fb8c3', tint: '53 70 76', intensity: 1, rain: .84 },
+  { label: 'The Awakening', numeral: 'IV', slug: 'awakening', at: 140, copy: 'The fire within rises.', accent: '#ede8db', tint: '172 41 45', intensity: .78, rain: 0 },
 ]
 
 export function chapterAt(seconds) {

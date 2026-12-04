@@ -47,12 +47,19 @@ try {
   const page=await fetch(base)
   assert.equal(page.status,200)
   assert.equal(await page.text(),html)
-  for (const [file, mime] of [['entrance-forest.webp','image/webp'],['film-grain.png','image/png']]) {
+  for (const [file, mime] of [
+    ['entrance-forest.webp', 'image/webp'],
+    ['om-poster.webp', 'image/webp'],
+    ['om-poster-mobile.webp', 'image/webp'],
+    ['om-poster.jpg', 'image/jpeg'],
+    ['film-grain.png', 'image/png'],
+  ]) {
     const artwork=await fetch(base+'/assets/'+file)
     assert.equal(artwork.status,200)
     assert.equal(artwork.headers.get('content-type'),mime)
     assert.deepEqual(Buffer.from(await artwork.arrayBuffer()),await readFile('./assets/'+file))
   }
+  assert.ok(html.includes('id="rain-canvas"') && html.includes('id="artwork-viewer"'))
   const partial=await fetch(base+'/private-media/veezha-veera.mp4',{headers:{Range:'bytes=0-43'}})
   assert.equal(partial.status,localClip ? 206 : 404)
   if (localClip) {

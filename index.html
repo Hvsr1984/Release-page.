@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10100f">
+  <meta name="theme-color" content="#080909">
   <meta name="description" content="Enter the Blood Wood. Watch Veezha Veera, the lyrical video from Into the Blood Wood, in four chapters.">
   <title>Veezha Veera — Into the Blood Wood</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="./assets/entrance-forest.webp" type="image/webp">
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/app.js"></script>
 </head>
@@ -62,6 +63,12 @@
             <button id="recover" type="button">Play video</button>
           </div>
           <div class="ending" id="ending" aria-labelledby="ending-title" hidden>
+            <picture class="ending-backdrop" aria-hidden="true">
+              <source media="(max-width: 760px) and (orientation: portrait)" srcset="./assets/om-poster-mobile.webp" type="image/webp">
+              <source srcset="./assets/om-poster.webp" type="image/webp">
+              <img class="ending-poster" src="./assets/om-poster.jpg" width="1024" height="576" alt="" loading="lazy" decoding="async">
+            </picture>
+            <div class="ending-scrim" aria-hidden="true"></div>
             <div class="ending-content">
               <p class="label">VEEZHA VEERA</p>
               <h2 id="ending-title">Into the<br>Blood Wood<span>.</span></h2>
@@ -86,18 +93,36 @@
           <button class="chapter" type="button" data-cue="3"><span class="cue-time"><span aria-hidden="true">IV</span> 2:20</span><span>The Awakening</span></button>
         </nav>
       </div>
-      <div class="entrance" id="entrance-gate" aria-labelledby="entrance-title">
-        <img class="entrance-image" src="./assets/entrance-forest.webp" width="1920" height="1080" alt="" fetchpriority="high">
+      <div class="entrance" id="entrance-gate" data-stage="intro" aria-labelledby="entrance-title">
+        <div class="entrance-forest-layer" aria-hidden="true">
+          <img class="entrance-image" src="./assets/entrance-forest.webp" width="1920" height="1080" alt="" fetchpriority="high">
+        </div>
+        <div class="entrance-poster-layer" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 760px) and (orientation: portrait)" srcset="./assets/om-poster-mobile.webp" type="image/webp">
+            <source srcset="./assets/om-poster.webp" type="image/webp">
+            <img class="entrance-poster" src="./assets/om-poster.jpg" width="1024" height="576" alt="" fetchpriority="high">
+          </picture>
+        </div>
         <div class="entrance-weather" aria-hidden="true">
           <div class="entrance-fog"></div>
           <div class="entrance-fog entrance-fog-near"></div>
           <div class="entrance-embers"></div>
           <div class="entrance-light"></div>
+          <div class="entrance-blood-glow"></div>
           <div class="entrance-grain"></div>
         </div>
         <div class="entrance-content">
-          <p class="entrance-kicker label"><span></span> Chapter I <span class="entrance-film">OM / UDHIRAM</span></p>
-          <h2 id="entrance-title"><span>The Entrance</span></h2>
+          <div class="entrance-lead">
+            <p class="entrance-kicker label"><span></span> OM / UDHIRAM</p>
+            <h2 id="entrance-title">
+              <span class="title-line"><span>Into the</span></span>
+              <span class="title-line"><span>Blood Wood<em aria-hidden="true">.</em></span></span>
+            </h2>
+            <p class="entrance-sub">A cinematic music release experience.</p>
+          </div>
+          <div class="entrance-cta">
+            <p class="entrance-track label">VEEZHA VEERA</p>
             <div class="entrance-actions">
               <button id="enter-experience" class="entrance-button" type="button">
                 <span id="enter-label">Enter the experience</span>
@@ -105,26 +130,61 @@
               </button>
               <button id="enter-muted" class="entrance-muted" type="button">Continue muted</button>
             </div>
-          <p class="entrance-status" id="entrance-status" role="status"></p>
+            <p class="entrance-status" id="entrance-status" role="status"></p>
+          </div>
         </div>
       </div>
+      <canvas id="rain-canvas" class="rain-canvas" aria-hidden="true"></canvas>
       <input type="file" id="video-file" accept="video/mp4,.mp4" hidden>
     </section>
     <section id="release" class="release content-section" aria-labelledby="release-title">
       <div class="section-heading">
-        <p class="label section-label"><span></span> THE RELEASE</p>
-        <h2 id="release-title">THE BLOOD<br>WOOD.</h2>
+        <p class="label section-label"><span></span> 01 / THE RELEASE</p>
+        <h2 id="release-title" class="reveal-heading">THE BLOOD<br>WOOD.</h2>
       </div>
-      <figure class="release-art"><img src="./assets/blood-wood.jpg" width="1672" height="941" alt="Cinematic concept art of a red-lit monolith in a forest" loading="lazy" decoding="async"><figcaption>Into the Blood Wood concept artwork</figcaption></figure>
+      <figure class="release-art">
+        <div class="release-poster-frame">
+          <picture>
+            <source srcset="./assets/om-poster.webp" type="image/webp">
+            <img src="./assets/om-poster.jpg" width="1024" height="576" alt="OM promotional poster showing a central character in a rain-soaked forest holding a rifle and axe on blood-red ground" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <figcaption class="release-caption">
+          <span>Locally supplied promotional poster (lists &ldquo;Chapter &mdash; Mudhirathum Blood Moon&rdquo;, 16.10.26 theatrical release; provenance unverified).</span>
+          <button id="open-artwork" class="artwork-trigger" type="button">View artwork <span aria-hidden="true">&#8599;</span></button>
+        </figcaption>
+      </figure>
       <div class="release-copy">
-        <p><strong>Veezha Veera</strong> is the second single from <em>OM – Chapter 1: Udhiram – The Blood Wood</em>. Sai Abhyankkar composed, produced and performed the track alongside Tippu.</p>
-        <p>The four chapters follow the original recording from The Entrance to The Awakening.</p>
-        <dl class="release-facts"><div><dt>Music</dt><dd>Sai Abhyankkar</dd></div><div><dt>Lyrics</dt><dd>Arun Srinivasan</dd></div><div><dt>Label</dt><dd>Divo Music</dd></div></dl>
-        <a class="stream-link" href="https://music.apple.com/us/album/veezha-veera-from-om-chapter-1-udhiram-the-blood-wood/6824473544" target="_blank" rel="noopener noreferrer">Listen on Apple Music <span aria-hidden="true">&#8599;</span></a>
+        <p><strong>Veezha Veera</strong> is the second single from <em>OM &ndash; Chapter 1: Udhiram &ndash; The Blood Wood</em>, composed, produced, and performed by Sai Abhyankkar alongside Tippu.</p>
+        <p>The four synchronized chapters follow the original 3:58 recording from The Entrance through The Blood Wood, The Storm, and The Awakening. While the supplied film poster lists <em>Mudhirathum Blood Moon</em> and a 16.10.26 theatrical release date, the single metadata below preserves the Divo Music release credits.</p>
+        <dl class="release-facts">
+          <div><dt>Music</dt><dd>Sai Abhyankkar</dd></div>
+          <div><dt>Lyrics</dt><dd>Arun Srinivasan</dd></div>
+          <div><dt>Label</dt><dd>Divo Music</dd></div>
+          <div><dt>Duration</dt><dd>3:58 / IV Chapters</dd></div>
+        </dl>
+        <div class="release-links">
+          <a class="stream-link" href="https://music.apple.com/us/album/veezha-veera-from-om-chapter-1-udhiram-the-blood-wood/6824473544" target="_blank" rel="noopener noreferrer">Listen on Apple Music <span aria-hidden="true">&#8599;</span></a>
+        </div>
       </div>
     </section>
     <section id="credits" class="credits content-section" aria-labelledby="credits-title">
-      <div class="section-heading"><p class="label section-label"><span></span> THE PEOPLE BEHIND THE RELEASE</p><h2 id="credits-title">CREDITS.</h2></div>
+      <div class="credits-aside">
+        <div class="section-heading">
+          <p class="label section-label"><span></span> 02 / THE PEOPLE BEHIND THE RELEASE</p>
+          <h2 id="credits-title" class="reveal-heading">CREDITS.</h2>
+        </div>
+        <p class="credits-intro">Music production, vocalists, technical craft, and film crew behind <em>Veezha Veera</em> and <em>OM &ndash; Chapter 1</em>.</p>
+        <figure class="credits-plate">
+          <img src="./assets/blood-wood.jpg" width="1672" height="941" alt="Atmospheric red-lit monolith concept artwork in a dark forest" loading="lazy" decoding="async">
+          <figcaption>Into the Blood Wood concept plate</figcaption>
+        </figure>
+        <dl class="credits-meta">
+          <div><dt>Song credits</dt><dd>12 entries</dd></div>
+          <div><dt>Film credits</dt><dd>29 entries</dd></div>
+          <div><dt>Source</dt><dd>Divo Music</dd></div>
+        </dl>
+      </div>
       <div class="credits-body">
         <h3>Song credits</h3>
         <dl id="song-credits" class="credit-list"></dl>
@@ -138,7 +198,7 @@
     <footer class="site-footer">
       <div>
         <p class="label">INTO THE BLOOD WOOD</p>
-        <p>Unofficial concept experience created for a software development internship challenge. Not affiliated with the film producers, artists, or music label. All original music and film rights belong to their respective owners.</p>
+        <p>Unofficial concept experience created for a software development internship challenge. Not affiliated with the film producers, artists, or music label. All original music, artwork, and film rights belong to their respective owners.</p>
       </div>
       <div class="footer-links">
         <a href="https://www.instagram.com/divomusicofficial/" target="_blank" rel="noopener noreferrer">Divo Music &#8599;</a>
@@ -146,6 +206,25 @@
       </div>
     </footer>
   </main>
+
+  <dialog id="artwork-viewer" class="artwork-dialog" aria-labelledby="artwork-viewer-title">
+    <div class="artwork-dialog-shell">
+      <div class="artwork-dialog-bar">
+        <div>
+          <p class="label">OM / RELEASE ARTWORK</p>
+          <h2 id="artwork-viewer-title">Full Promotional Poster</h2>
+        </div>
+        <button id="close-artwork" class="artwork-close" type="button" aria-label="Close artwork viewer">Close <span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="artwork-dialog-stage">
+        <picture>
+          <source srcset="./assets/om-poster.webp" type="image/webp">
+          <img src="./assets/om-poster.jpg" width="1024" height="576" alt="Complete OM promotional poster showing central character, crowd, rain-soaked forest, film title, production logos, and 16.10.26 theatrical release date">
+        </picture>
+      </div>
+      <p class="artwork-dialog-note">Presented uncropped at its original 16:9 aspect ratio. Supplied locally as a development asset; provenance and usage rights are unverified. Single release metadata follows Divo Music (&ldquo;Veezha Veera&rdquo; from <em>OM &ndash; Chapter 1: Udhiram &ndash; The Blood Wood</em>).</p>
+    </div>
+  </dialog>
 
   <p class="notification" id="notice" role="status" hidden></p>
   <noscript><p class="noscript">Enable JavaScript for chapter navigation, or <a href="./private-media/veezha-veera.mp4">open the original video</a>.</p></noscript>

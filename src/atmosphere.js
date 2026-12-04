@@ -15,7 +15,7 @@ function cueStrength(seconds) {
   return elapsed < .55 ? strength * Math.exp(-elapsed * 8) : 0
 }
 
-export function createAtmosphere(video, layer, motion) {
+export function createAtmosphere(video, layer, motion, onFrame) {
   const audio = createAudioAnalysis(video)
   let visible = true
   let enabled = true
@@ -44,9 +44,13 @@ export function createAtmosphere(video, layer, motion) {
     const frame = audio.sample(Math.min(delta, .1))
     // Video time is authoritative for live and precomputed effects.
     const cue = knownMedia ? cueStrength(video.currentTime) : 0
-    write('--bass', Math.min(.85, (frame.bands[0] * .58 + frame.bands[1] * .42 + cue * .36) * accent))
-    write('--attack', Math.min(.9, Math.max(frame.impulse, cue) * accent))
-    write('--air', Math.min(.72, (frame.bands[2] * .46 + frame.bands[4] * .22 + cue * .28) * accent))
+    const bass = Math.min(.85, (frame.bands[0] * .58 + frame.bands[1] * .42 + cue * .36) * accent)
+    const attack = Math.min(.9, Math.max(frame.impulse, cue) * accent)
+    const air = Math.min(.72, (frame.bands[2] * .46 + frame.bands[4] * .22 + cue * .28) * accent)
+    write('--bass', bass)
+    write('--attack', attack)
+    write('--air', air)
+    onFrame?.({ bass, attack, air })
   }
 
   function reset() {

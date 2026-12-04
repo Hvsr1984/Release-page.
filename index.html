@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="Enter the Blood Wood. Watch Veezha Veera, the lyrical video from Into the Blood Wood, in four chapters.">
+  <title>Veezha Veera — Into the Blood Wood</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#release">Skip to release information</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Into the Blood Wood, home">
+      <img src="./assets/mark.svg" width="26" height="26" alt="">
+      <span>INTO THE<br>BLOOD WOOD</span>
+    </a>
+    <nav aria-label="Site">
+      <a href="#journey">Watch</a>
+      <a href="#release">Release</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <button class="share" id="share" aria-label="Share this chapter" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg><span>Share</span>
+    </button>
+  </header>
+  <main id="top">
+    <section class="cinema" id="journey" aria-labelledby="title">
+      <div class="screen" id="screen" data-chapter="entrance">
+        <video id="media" src="./private-media/veezha-veera.mp4" playsinline preload="metadata" aria-label="Veezha Veera lyrical video"></video>
+        <div class="player-ui" id="player-ui" tabindex="-1" inert>
+          <button id="toggle-playback" class="video-toggle" type="button" aria-label="Play video" hidden></button>
+          <div class="playback-atmosphere" id="atmosphere" aria-hidden="true"><div class="atmosphere-particles"></div></div>
+          <div id="chapter-overlay" class="chapter-overlay" aria-hidden="true"></div>
+          <span class="buffering-label" role="status">Buffering video</span>
+          <div id="media-controls" class="media-controls" role="group" aria-label="Video controls">
+            <input id="video-seek" class="video-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video" disabled>
+            <div class="controls-bar">
+              <div class="controls-playback">
+                <button id="play-command" class="media-button" type="button" aria-label="Play video" title="Play / pause (Space)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M9 5 19 12 9 19Z"/></svg>
+                </button>
+                <button id="enable-sound" class="media-button" type="button" aria-label="Mute sound" title="Mute / unmute (M)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-icon" d="M15 9q4 3 0 6m2-8q7 5 0 10"/></svg>
+                </button>
+                <input id="volume" class="volume" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume">
+                <span id="video-time" class="video-time">0:00 <span aria-hidden="true">/</span> 3:58</span>
+              </div>
+              <div class="controls-options">
+                <button id="fit-mode" class="media-button media-text" type="button" aria-pressed="false" title="Switch between fit and fill">Fit</button>
+                <button id="visual-effects" class="media-button media-text" type="button" aria-pressed="true" title="Toggle decorative effects">Effects</button>
+                <button id="fullscreen" class="media-button" type="button" aria-label="Fullscreen" title="Fullscreen (F)" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="media-feedback" id="feedback" hidden>
+            <p id="video-status" role="status"></p>
+            <button id="recover" type="button">Play video</button>
+          </div>
+          <div class="ending" id="ending" aria-labelledby="ending-title" hidden>
+            <div class="ending-content">
+              <p class="label">VEEZHA VEERA</p>
+              <h2 id="ending-title">Into the<br>Blood Wood<span>.</span></h2>
+              <div class="ending-actions">
+                <button id="replay" class="entrance-button" type="button">Replay experience <span aria-hidden="true">&#8634;</span></button>
+                <a href="#release">Explore the release</a>
+                <a href="#credits">View credits</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chapter-panel" id="chapter-panel" inert>
+        <div class="chapter-info">
+          <div><p class="label section-label"><span></span>OM / UDHIRAM</p><h1 id="title">Veezha Veera</h1></div>
+          <p class="playing-chapter" aria-live="polite" aria-atomic="true"><span id="chapter-counter">I / IV</span> <strong id="chapter-title">The Entrance</strong></p>
+        </div>
+        <nav class="chapter-strip" aria-label="Video chapters">
+          <button class="chapter" type="button" data-cue="0" aria-current="step"><span class="cue-time"><span aria-hidden="true">I</span> 0:00</span><span>The Entrance</span></button>
+          <button class="chapter" type="button" data-cue="1"><span class="cue-time"><span aria-hidden="true">II</span> 0:40</span><span>The Blood Wood</span></button>
+          <button class="chapter" type="button" data-cue="2"><span class="cue-time"><span aria-hidden="true">III</span> 1:50</span><span>The Storm</span></button>
+          <button class="chapter" type="button" data-cue="3"><span class="cue-time"><span aria-hidden="true">IV</span> 2:20</span><span>The Awakening</span></button>
+        </nav>
+      </div>
+      <div class="entrance" id="entrance-gate" aria-labelledby="entrance-title">
+        <img class="entrance-image" src="./assets/entrance-forest.webp" width="1920" height="1080" alt="" fetchpriority="high">
+        <div class="entrance-weather" aria-hidden="true">
+          <div class="entrance-fog"></div>
+          <div class="entrance-fog entrance-fog-near"></div>
+          <div class="entrance-embers"></div>
+          <div class="entrance-light"></div>
+          <div class="entrance-grain"></div>
+        </div>
+        <div class="entrance-content">
+          <p class="entrance-kicker label"><span></span> Chapter I <span class="entrance-film">OM / UDHIRAM</span></p>
+          <h2 id="entrance-title"><span>The Entrance</span></h2>
+            <div class="entrance-actions">
+              <button id="enter-experience" class="entrance-button" type="button">
+                <span id="enter-label">Enter the experience</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+              </button>
+              <button id="enter-muted" class="entrance-muted" type="button">Continue muted</button>
+            </div>
+          <p class="entrance-status" id="entrance-status" role="status"></p>
+        </div>
+      </div>
+      <input type="file" id="video-file" accept="video/mp4,.mp4" hidden>
+    </section>
+    <section id="release" class="release content-section" aria-labelledby="release-title">
+      <div class="section-heading">
+        <p class="label section-label"><span></span> THE RELEASE</p>
+        <h2 id="release-title">THE BLOOD<br>WOOD.</h2>
+      </div>
+      <figure class="release-art"><img src="./assets/blood-wood.jpg" width="1672" height="941" alt="Cinematic concept art of a red-lit monolith in a forest" loading="lazy" decoding="async"><figcaption>Into the Blood Wood concept artwork</figcaption></figure>
+      <div class="release-copy">
+        <p><strong>Veezha Veera</strong> is the second single from <em>OM – Chapter 1: Udhiram – The Blood Wood</em>. Sai Abhyankkar composed, produced and performed the track alongside Tippu.</p>
+        <p>The four chapters follow the original recording from The Entrance to The Awakening.</p>
+        <dl class="release-facts"><div><dt>Music</dt><dd>Sai Abhyankkar</dd></div><div><dt>Lyrics</dt><dd>Arun Srinivasan</dd></div><div><dt>Label</dt><dd>Divo Music</dd></div></dl>
+        <a class="stream-link" href="https://music.apple.com/us/album/veezha-veera-from-om-chapter-1-udhiram-the-blood-wood/6824473544" target="_blank" rel="noopener noreferrer">Listen on Apple Music <span aria-hidden="true">&#8599;</span></a>
+      </div>
+    </section>
+    <section id="credits" class="credits content-section" aria-labelledby="credits-title">
+      <div class="section-heading"><p class="label section-label"><span></span> THE PEOPLE BEHIND THE RELEASE</p><h2 id="credits-title">CREDITS.</h2></div>
+      <div class="credits-body">
+        <h3>Song credits</h3>
+        <dl id="song-credits" class="credit-list"></dl>
+        <details>
+          <summary>Film credits <span aria-hidden="true">+</span></summary>
+          <dl id="film-credits" class="credit-list"></dl>
+        </details>
+        <p class="credit-source">Song and film credits supplied by Divo Music.</p>
+      </div>
+    </section>
+    <footer class="site-footer">
+      <div>
+        <p class="label">INTO THE BLOOD WOOD</p>
+        <p>Unofficial concept experience created for a software development internship challenge. Not affiliated with the film producers, artists, or music label. All original music and film rights belong to their respective owners.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.instagram.com/divomusicofficial/" target="_blank" rel="noopener noreferrer">Divo Music &#8599;</a>
+        <a href="#top">Back to top &#8593;</a>
+      </div>
+    </footer>
+  </main>
+
+  <p class="notification" id="notice" role="status" hidden></p>
+  <noscript><p class="noscript">Enable JavaScript for chapter navigation, or <a href="./private-media/veezha-veera.mp4">open the original video</a>.</p></noscript>
+</body>
+</html>
+
+

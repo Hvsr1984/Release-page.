@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/private-media/veezha-veera.mp4",
+      "destination": "https://pcha0nrdwhk9xzd8.public.blob.vercel-storage.com/veezha-veera.mp4",
+      "permanent": false
+    }
+  ]
 }

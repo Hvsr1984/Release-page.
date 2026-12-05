@@ -67,6 +67,8 @@ let keyboardEntry = false
 let experienceState = 'intro'
 let tearCompleted = false
 let pendingPlaybackReady = false
+let scrubbing = false
+let scrubTimer = 0
 
 function setExperienceState(nextState) {
   experienceState = nextState
@@ -129,9 +131,9 @@ function revealChapter(chapter) {
   overlayProtectTimer = setTimeout(() => blood.setOverlayProtected(false), 3500)
 }
 
-function render() {
+function render(previewSeconds = null) {
   const total = duration()
-  const position = clamp(video.currentTime, total)
+  const position = clamp(previewSeconds ?? video.currentTime, total)
   const index = chapterAt(position)
   if (index !== active) {
     active = index
@@ -155,7 +157,7 @@ function render() {
   const filled = clamp((position - rangeStart) / (Math.max(.01, rangeEnd - rangeStart)), 1)
   chapterList[index].style.setProperty('--progress', (filled * 100).toFixed(1) + '%')
   const percent = position / total
-  seek.value = Math.round(percent * 1000)
+  if (previewSeconds === null && !scrubbing) seek.value = Math.round(percent * 1000)
   seek.style.setProperty('--seek-fill', (percent * 100).toFixed(1) + '%')
   seek.setAttribute('aria-valuetext', formatClock(position) + ' of ' + formatClock(total))
   const stamp = formatClock(position) + ' / ' + formatClock(total)
@@ -276,11 +278,18 @@ function clearIntroTimers() {
   while (introTimers.length) clearTimeout(introTimers.pop())
 }
 
+function warmVideoBuffer() {
+  if (!navigator.connection?.saveData && video.preload !== 'auto') {
+    video.preload = 'auto'
+  }
+}
+
 function runOpeningChoreography() {
   clearIntroTimers()
   if (mediaQuery.matches) {
     gate.dataset.stage = 'ready'
     rain.setIntensity(0)
+    warmVideoBuffer()
     return
   }
   gate.dataset.stage = 'intro'
@@ -296,7 +305,10 @@ function runOpeningChoreography() {
       }
     }, 1150),
     setTimeout(() => {
-      if (!entered) gate.dataset.stage = 'ready'
+      if (!entered) {
+        gate.dataset.stage = 'ready'
+        warmVideoBuffer()
+      }
     }, 2050),
   )
 }
@@ -339,7 +351,7 @@ function syncMetadata() {
 }
 video.addEventListener('loadedmetadata', syncMetadata)
 video.addEventListener('emptied', () => { seek.disabled = true })
-for (const event of ['timeupdate', 'seeked', 'durationchange']) video.addEventListener(event, render)
+for (const event of ['timeupdate', 'seeked', 'durationchange']) video.addEventListener(event, () => render())
 video.addEventListener('error', showMediaError)
 video.addEventListener('playing', () => {
   $('feedback').hidden = true
@@ -397,8 +409,8 @@ volume.addEventListener('input', () => setVolume(Number(volume.value)))
 function showControls() {
   clearTimeout(controlsTimer)
   delete screen.dataset.hideControls
-  if (!entered || video.paused || video.ended) return
-  controlsTimer = setTimeout(() => { screen.dataset.hideControls = '' }, 2300)
+  if (!entered || video.paused || video.ended || scrubbing) return
+  controlsTimer = setTimeout(() => { screen.dataset.hideControls = '' }, 3200)
 }
 
 function updateControls() {
@@ -425,7 +437,25 @@ toggle.addEventListener('click', event => {
 })
 toggle.hidden = false
 playButton.addEventListener('click', togglePlay)
-seek.addEventListener('input', () => { setTime(duration() * Number(seek.value) / 1000); showControls() })
+seek.addEventListener('input', () => {
+  scrubbing = true
+  const preview = duration() * Number(seek.value) / 1000
+  render(preview)
+  showControls()
+  if (!scrubTimer) {
+    scrubTimer = setTimeout(() => {
+      scrubTimer = 0
+      setTime(duration() * Number(seek.value) / 1000)
+    }, 110)
+  }
+})
+seek.addEventListener('change', () => {
+  clearTimeout(scrubTimer)
+  scrubTimer = 0
+  scrubbing = false
+  setTime(duration() * Number(seek.value) / 1000)
+  showControls()
+})
 
 fit.addEventListener('click', () => {
   const fitting = fit.getAttribute('aria-pressed') !== 'true'
@@ -599,6 +629,7 @@ window.addEventListener('pagehide', () => {
   clearTimeout(controlsTimer)
   clearTimeout(endingRainTimer)
   clearTimeout(overlayProtectTimer)
+  clearTimeout(scrubTimer)
   rain.destroy()
   blood.destroy()
   ticket.destroy()

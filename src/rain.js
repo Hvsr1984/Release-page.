@@ -67,24 +67,29 @@ export function createRainSystem(canvas, container, motionQuery) {
     ctx.clearRect(0, 0, width, height)
     ctx.lineCap = 'round'
 
+    // Batch background and foreground streaks into two draw calls for smooth 60fps rendering
+    const farAlpha = 0.14 * (0.45 + effective * 0.75)
+    const nearAlpha = 0.3 * (0.45 + effective * 0.75)
+    const speedScale = 0.8 + effective * 0.45
+
     for (let i = 0; i < activeCount; i++) {
       const drop = drops[i]
-      const speedScale = 0.8 + effective * 0.45
       const dy = drop.speed * speedScale * dt
-      const dx = dy * drop.wind
-      drop.x += dx
+      drop.x += dy * drop.wind
       drop.y += dy
-      if (drop.y > height + 30 || drop.x < -90) {
-        const fresh = makeDrop(false)
-        drops[i] = fresh
-        continue
-      }
-      const alpha = drop.alpha * (0.45 + effective * 0.75)
-      ctx.strokeStyle = `rgba(216, 228, 234, ${alpha.toFixed(3)})`
-      ctx.lineWidth = drop.width
+      if (drop.y > height + 30 || drop.x < -90) drops[i] = makeDrop(false)
+    }
+
+    for (let pass = 0; pass < 2; pass++) {
       ctx.beginPath()
-      ctx.moveTo(drop.x, drop.y)
-      ctx.lineTo(drop.x + drop.len * drop.wind, drop.y + drop.len)
+      ctx.strokeStyle = `rgba(216, 228, 234, ${(pass === 0 ? farAlpha : nearAlpha).toFixed(3)})`
+      ctx.lineWidth = pass === 0 ? 0.85 : 1.3
+      for (let i = 0; i < activeCount; i++) {
+        const drop = drops[i]
+        if ((pass === 1) !== (drop.width > 1.1)) continue
+        ctx.moveTo(drop.x, drop.y)
+        ctx.lineTo(drop.x + drop.len * drop.wind, drop.y + drop.len)
+      }
       ctx.stroke()
     }
     raf = requestAnimationFrame(tick)

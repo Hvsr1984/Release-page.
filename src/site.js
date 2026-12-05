@@ -26,6 +26,7 @@ function hydrateChapterStrip(chapters) {
       const chapter = chapters[index]
       const time = button.querySelector('.cue-time')
       const title = button.querySelector('span:last-child')
+      button.title = `Jump to ${chapter.label} (Key ${index + 1})`
       if (time) time.innerHTML = `<span aria-hidden="true">${chapter.numeral}</span> ${formatClock(chapter.at)}`
       if (title) title.textContent = chapter.label
     })
@@ -37,6 +38,7 @@ function hydrateChapterStrip(chapters) {
     button.className = 'chapter'
     button.type = 'button'
     button.dataset.cue = String(index)
+    button.title = `Jump to ${chapter.label} (Key ${index + 1})`
     if (index === 0) button.setAttribute('aria-current', 'step')
     const time = document.createElement('span')
     time.className = 'cue-time'
@@ -114,15 +116,18 @@ export function initSite(config = releaseConfig) {
   let previous = -1
   function updateNav() {
     frame = 0
+    const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    const scrollProgress = Math.min(1, Math.max(0, window.scrollY / scrollable))
+    document.documentElement.style.setProperty('--scroll-progress', scrollProgress.toFixed(3))
     const threshold = Math.min(210, innerHeight * .24)
     const index = Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= threshold))
+    document.body.classList.toggle('in-editorial', index > 0 || window.scrollY > 40)
     if (index === previous) return
     previous = index
     links.forEach((link, current) => {
       if (current === index) link.setAttribute('aria-current', 'location')
       else link.removeAttribute('aria-current')
     })
-    document.body.classList.toggle('in-editorial', index > 0 || window.scrollY > 40)
   }
   function queueNavUpdate() {
     if (!frame) frame = requestAnimationFrame(updateNav)

@@ -7,15 +7,18 @@ import { pathToFileURL } from 'node:url'
 const types = { '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.json': 'application/json' }
 export function createPreviewServer(directory = '.') {
   const root = resolve(directory)
-  const localClip = resolve('private-media', 'veezha-veera.mp4')
+  const mediaDir = resolve('private-media')
   return createServer(async (request, response) => {
   try {
     if (!['GET', 'HEAD'].includes(request.method)) return response.writeHead(405).end()
     const route = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
-    const isLocalClip = route === '/private-media/veezha-veera.mp4'
-    const path = isLocalClip ? localClip : resolve(root, '.' + (route === '/' ? '/index.html' : route))
+    const isPrivateMedia = route.startsWith('/private-media/')
+    const path = isPrivateMedia
+      ? resolve(mediaDir, '.' + route.slice('/private-media'.length))
+      : resolve(root, '.' + (route === '/' ? '/index.html' : route))
     const contentType = types[extname(path)]
-    if (!contentType || (!isLocalClip && (!path.startsWith(root + sep) || /(?:^|[\\/])\./.test(path.slice(root.length))))) {
+    const allowedRoot = isPrivateMedia ? mediaDir : root
+    if (!contentType || !path.startsWith(allowedRoot + sep) || /(?:^|[\\/])\./.test(path.slice(allowedRoot.length))) {
       return response.writeHead(404).end()
     }
     const info = await stat(path)

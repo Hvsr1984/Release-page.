@@ -1,19 +1,86 @@
-import { songCredits, filmCredits } from './release.js'
+import { formatClock, releaseConfig } from './release.js'
 
-export function initSite() {
-  for (const [id, entries] of [['song-credits', songCredits], ['film-credits', filmCredits]]) {
-    const fragment = document.createDocumentFragment()
-    entries.forEach(([role, name], index) => {
-      const row = document.createElement('div')
-      row.style.setProperty('--row-index', String(Math.min(index, 12)))
-      const term = document.createElement('dt')
-      const definition = document.createElement('dd')
-      term.textContent = role
-      definition.textContent = name
-      row.append(term, definition)
-      fragment.append(row)
+function renderKeyValueRows(container, entries, stagger = false) {
+  if (!container) return
+  const fragment = document.createDocumentFragment()
+  entries.forEach(([role, name], index) => {
+    const row = document.createElement('div')
+    if (stagger) row.style.setProperty('--row-index', String(Math.min(index, 12)))
+    const term = document.createElement('dt')
+    const definition = document.createElement('dd')
+    term.textContent = role
+    definition.textContent = name
+    row.append(term, definition)
+    fragment.append(row)
+  })
+  container.replaceChildren(fragment)
+}
+
+function hydrateChapterStrip(chapters) {
+  const strip = document.querySelector('.chapter-strip')
+  if (!strip) return
+  strip.style.gridTemplateColumns = `repeat(${Math.max(1, chapters.length)}, minmax(0, 1fr))`
+  const existing = [...strip.querySelectorAll('[data-cue]')]
+  if (existing.length === chapters.length) {
+    existing.forEach((button, index) => {
+      const chapter = chapters[index]
+      const time = button.querySelector('.cue-time')
+      const title = button.querySelector('span:last-child')
+      if (time) time.innerHTML = `<span aria-hidden="true">${chapter.numeral}</span> ${formatClock(chapter.at)}`
+      if (title) title.textContent = chapter.label
     })
-    document.getElementById(id).append(fragment)
+    return
+  }
+  const fragment = document.createDocumentFragment()
+  chapters.forEach((chapter, index) => {
+    const button = document.createElement('button')
+    button.className = 'chapter'
+    button.type = 'button'
+    button.dataset.cue = String(index)
+    if (index === 0) button.setAttribute('aria-current', 'step')
+    const time = document.createElement('span')
+    time.className = 'cue-time'
+    const num = document.createElement('span')
+    num.setAttribute('aria-hidden', 'true')
+    num.textContent = chapter.numeral
+    time.append(num, ' ' + formatClock(chapter.at))
+    const label = document.createElement('span')
+    label.textContent = chapter.label
+    button.append(time, label)
+    fragment.append(button)
+  })
+  strip.replaceChildren(fragment)
+}
+
+export function initSite(config = releaseConfig) {
+  hydrateChapterStrip(config.chapters)
+  renderKeyValueRows(document.querySelector('.release-facts'), config.facts)
+  renderKeyValueRows(document.getElementById('song-credits'), config.songCredits, true)
+  renderKeyValueRows(document.getElementById('film-credits'), config.filmCredits, true)
+
+  const linksContainer = document.querySelector('.release-links')
+  if (linksContainer && config.links?.length) {
+    const linkFragment = document.createDocumentFragment()
+    for (const item of config.links) {
+      const anchor = document.createElement('a')
+      anchor.className = 'stream-link'
+      anchor.href = item.href
+      anchor.target = '_blank'
+      anchor.rel = 'noopener noreferrer'
+      anchor.textContent = item.label + ' '
+      const arrow = document.createElement('span')
+      arrow.setAttribute('aria-hidden', 'true')
+      arrow.innerHTML = '&#8599;'
+      anchor.append(arrow)
+      linkFragment.append(anchor)
+    }
+    linksContainer.replaceChildren(linkFragment)
+  }
+
+  const metaDefinitions = document.querySelectorAll('.credits-meta dd')
+  if (metaDefinitions.length >= 2) {
+    metaDefinitions[0].textContent = String(config.songCredits.length)
+    metaDefinitions[1].textContent = String(config.filmCredits.length)
   }
 
   const viewer = document.getElementById('artwork-viewer')

@@ -103,5 +103,5 @@ export function createAudioAnalysis(element) {
     return frame
   }
 
-  return { resume, reset, sample, syncMute }
+  return { resume, reset, sample, syncMute, getContext: () => context }
 }

@@ -6,7 +6,7 @@ const target = resolve(process.argv[2] || 'dist/Blood-Wood-Preview.html')
 const read = (path, encoding) => readFile(new URL(path, root), encoding)
 const grain = (await read('assets/film-grain.png')).toString('base64')
 const styles = (await read('src/styles.css', 'utf8')).replace('../assets/film-grain.png', 'data:image/png;base64,' + grain)
-const moduleNames = ['release', 'cinematic-cues', 'audio', 'atmosphere', 'rain', 'parallax', 'site', 'app']
+const moduleNames = ['release', 'cinematic-cues', 'audio', 'atmosphere', 'rain', 'blood', 'parallax', 'ticket', 'site', 'app']
 const modules = await Promise.all(moduleNames.map(async name => {
   const source = await read('src/' + name + '.js', 'utf8')
   const exports = [...source.matchAll(/^export (?:function|const) (\w+)/gm)].map(match => match[1])

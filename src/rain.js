@@ -7,6 +7,7 @@ export function createRainSystem(canvas, container, motionQuery) {
   let dpr = 1
   let drops = []
   let intensity = 0
+  let scale = 1
   let boost = 0
   let visible = true
   let enabled = true
@@ -61,7 +62,7 @@ export function createRainSystem(canvas, container, motionQuery) {
     lastTime = now
     boost *= Math.exp(-dt * 7)
 
-    const effective = clamp(intensity + boost * 0.32, 0, 1)
+    const effective = clamp((intensity + boost * 0.32) * scale, 0, 1)
     const activeCount = Math.max(0, Math.round(drops.length * (0.28 + effective * 0.72)))
     ctx.clearRect(0, 0, width, height)
     ctx.lineCap = 'round'
@@ -129,6 +130,9 @@ export function createRainSystem(canvas, container, motionQuery) {
     },
     pulse(value) {
       boost = Math.max(boost, clamp(value, 0, 1))
+    },
+    setScale(value) {
+      scale = clamp(value, 0, 1)
     },
     setEnabled(value) {
       enabled = Boolean(value)

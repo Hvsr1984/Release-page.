@@ -53,10 +53,11 @@ export function createParallax(target, motionQuery) {
     start()
   }
 
+  const onMediaChange = () => { if (!isActive()) reset() }
   target.addEventListener('pointermove', onMove, { passive: true })
   target.addEventListener('pointerleave', reset, { passive: true })
-  motionQuery.addEventListener('change', () => { if (!isActive()) reset() })
-  finePointer.addEventListener('change', () => { if (!isActive()) reset() })
+  motionQuery.addEventListener('change', onMediaChange)
+  finePointer.addEventListener('change', onMediaChange)
 
   return {
     setEnabled(value) {
@@ -72,5 +73,12 @@ export function createParallax(target, motionQuery) {
       }
     },
     reset,
+    destroy() {
+      this.setEnabled(false)
+      target.removeEventListener('pointermove', onMove)
+      target.removeEventListener('pointerleave', reset)
+      motionQuery.removeEventListener('change', onMediaChange)
+      finePointer.removeEventListener('change', onMediaChange)
+    },
   }
 }

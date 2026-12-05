@@ -1,7 +1,9 @@
-import { release, chapters, chapterAt } from './release.js'
+import { release, chapters, chapterAt, formatClock, releaseConfig, totalChapterNumeral } from './release.js'
 import { createAtmosphere } from './atmosphere.js'
 import { createRainSystem } from './rain.js'
+import { createBloodSystem } from './blood.js'
 import { createParallax } from './parallax.js'
+import { createCinemaTicket } from './ticket.js'
 import { initSite } from './site.js'
 
 const $ = id => document.getElementById(id)
@@ -24,6 +26,7 @@ const enter = $('enter-experience')
 const mutedEntry = $('enter-muted')
 const ending = $('ending')
 const fileInput = $('video-file')
+initSite(releaseConfig)
 const chapterList = [...document.querySelectorAll('[data-cue]')]
 const cueCards = chapterList.map((button, index) => ({
   button,
@@ -32,28 +35,62 @@ const cueCards = chapterList.map((button, index) => ({
 }))
 const mediaQuery = matchMedia('(prefers-reduced-motion: reduce)')
 const rain = createRainSystem($('rain-canvas'), journey, mediaQuery)
+const blood = createBloodSystem($('blood-canvas'), screen, mediaQuery, releaseConfig.effects)
 const entranceParallax = createParallax(gate, mediaQuery)
 const releaseParallax = createParallax(document.querySelector('.release-art'), mediaQuery)
-const atmosphere = createAtmosphere(video, $('atmosphere'), mediaQuery, ({ attack }) => {
-  if (entered && ending.hidden && chapters[active]?.rain > 0) rain.pulse(attack)
-})
+const ticket = createCinemaTicket(enter, $('ticket-particles'), mediaQuery, releaseConfig.ticket)
+const atmosphere = createAtmosphere(video, $('atmosphere'), mediaQuery, ({ attack, impact }) => {
+  if (!entered || !ending.hidden) return
+  if (chapters[active]?.rain > 0) rain.pulse(attack)
+  if (impact) blood.trigger(impact.level, chapters[active]?.blood, impact.strength)
+}, releaseConfig.effects)
 const clamp = (value, max, min = 0) => Math.min(max, Math.max(min, value))
+const EFFECTS_MODES = ['cinematic', 'subtle', 'off']
+let effectsMode = mediaQuery.matches
+  ? 'off'
+  : ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || navigator.connection?.saveData || matchMedia('(pointer: coarse)').matches)
+      ? 'subtle'
+      : 'cinematic'
 let pendingTime = linkedTime()
 let active = -1
 let objectUrl = ''
 let noticeTimer = 0
 let controlsTimer = 0
 let endingRainTimer = 0
+let overlayProtectTimer = 0
 const introTimers = []
 let entered = false
 let entering = false
 let needsFile = false
 let requestedSound = true
 let keyboardEntry = false
+let experienceState = 'intro'
+let tearCompleted = false
+let pendingPlaybackReady = false
 
-function clock(seconds) {
-  const whole = Math.max(0, Math.floor(seconds || 0))
-  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0')
+function setExperienceState(nextState) {
+  experienceState = nextState
+  journey.dataset.state = nextState
+  const inOpening = nextState === 'intro' || nextState === 'entering'
+  const controlsReady = nextState === 'playing' || nextState === 'paused'
+
+  gate.inert = !inOpening && entered
+  panel.hidden = !entered
+  panel.inert = !entered
+
+  player.inert = inOpening
+  controls.hidden = !controlsReady
+  controls.inert = !controlsReady
+  toggle.inert = !controlsReady
+
+  if (nextState === 'playing') {
+    blood.setPlaying(true)
+    blood.setPaused(false)
+  } else if (nextState === 'paused') {
+    blood.setPaused(true)
+  } else {
+    blood.setPlaying(false)
+  }
 }
 
 function duration() {
@@ -77,7 +114,7 @@ function revealChapter(chapter) {
   title.style.setProperty('--cue-color', chapter.accent)
   const number = document.createElement('div')
   number.className = 'reveal-index'
-  number.textContent = 'Chapter ' + chapter.numeral + ' / IV'
+  number.textContent = 'Chapter ' + chapter.numeral + ' / ' + totalChapterNumeral
   const mask = document.createElement('div')
   mask.className = 'reveal-mask'
   const heading = document.createElement('strong')
@@ -87,6 +124,9 @@ function revealChapter(chapter) {
   mask.append(heading)
   title.append(number, mask, copy)
   $('chapter-overlay').replaceChildren(title)
+  clearTimeout(overlayProtectTimer)
+  blood.setOverlayProtected(true)
+  overlayProtectTimer = setTimeout(() => blood.setOverlayProtected(false), 3500)
 }
 
 function render() {
@@ -99,8 +139,9 @@ function render() {
     screen.dataset.chapter = chapter.slug
     screen.style.setProperty('--chapter-accent', chapter.accent)
     atmosphere.setChapter(chapter)
+    blood.setWind(chapter.rain ?? 0)
     if (entered && ending.hidden) rain.setIntensity(chapter.rain ?? 0)
-    $('chapter-counter').textContent = chapter.numeral + ' / IV'
+    $('chapter-counter').textContent = chapter.numeral + ' / ' + totalChapterNumeral
     $('chapter-title').textContent = chapter.label
     cueCards.forEach(({button}, i) => {
       if (i === index) button.setAttribute('aria-current', 'step')
@@ -116,8 +157,8 @@ function render() {
   const percent = position / total
   seek.value = Math.round(percent * 1000)
   seek.style.setProperty('--seek-fill', (percent * 100).toFixed(1) + '%')
-  seek.setAttribute('aria-valuetext', clock(position) + ' of ' + clock(total))
-  const stamp = clock(position) + ' / ' + clock(total)
+  seek.setAttribute('aria-valuetext', formatClock(position) + ' of ' + formatClock(total))
+  const stamp = formatClock(position) + ' / ' + formatClock(total)
   if ($('video-time').textContent !== stamp) $('video-time').textContent = stamp
 }
 
@@ -148,9 +189,14 @@ function feedback(message, pickFile) {
 
 function showMediaError() {
   if (entered) {
+    setExperienceState('error')
     feedback('Select the local Veezha Veera video to recover playback.', true)
   } else {
     setEntering(false)
+    tearCompleted = false
+    pendingPlaybackReady = false
+    ticket.reset()
+    setExperienceState('error')
     entranceStatus('Select the local Veezha Veera video to continue.', 'Choose video')
   }
 }
@@ -168,8 +214,15 @@ async function play(allowMutedFallback = false) {
     if (video.error) showMediaError()
     else if (!entered) {
       setEntering(false)
+      tearCompleted = false
+      pendingPlaybackReady = false
+      ticket.reset()
+      setExperienceState('intro')
       entranceStatus('Press Enter the experience to try playback again.')
-    } else feedback('Playback could not start. Try again.', false)
+    } else {
+      setExperienceState('error')
+      feedback('Playback could not start. Try again.', false)
+    }
   }
 }
 
@@ -181,9 +234,10 @@ function setTime(seconds) {
   if (video.currentTime < duration()) {
     clearTimeout(endingRainTimer)
     ending.hidden = true
-    controls.inert = false
-    toggle.inert = false
-    if (entered) rain.setIntensity(chapters[active]?.rain ?? 0)
+    if (entered) {
+      setExperienceState(video.paused ? 'paused' : 'playing')
+      rain.setIntensity(chapters[active]?.rain ?? 0)
+    }
   }
   render()
 }
@@ -197,11 +251,22 @@ function startExperience(withSound, keyboard = false) {
     return
   }
   setEntering(true)
-  entranceStatus('', 'Opening…')
+  setExperienceState('entering')
+  tearCompleted = false
+  pendingPlaybackReady = false
   if (pendingTime !== null) setTime(pendingTime)
   video.muted = !withSound
   if (withSound) atmosphere.unlock()
   play(withSound)
+  ticket.triggerTear({ playSound: withSound, getAudioContext: atmosphere.getAudioContext }).then(() => {
+    tearCompleted = true
+    if (pendingPlaybackReady && !entered && entering) {
+      render()
+      finishEntrance()
+    } else if (!entered && entering) {
+      $('entrance-status').textContent = 'Opening…'
+    }
+  })
 }
 
 enter.addEventListener('click', event => startExperience(true, !event.detail))
@@ -242,11 +307,10 @@ function finishEntrance() {
   gate.dataset.stage = 'ready'
   entered = true
   setEntering(false)
+  pendingPlaybackReady = false
   entranceParallax.setEnabled(false)
-  player.inert = false
-  panel.inert = false
   journey.dataset.entered = ''
-  gate.inert = true
+  setExperienceState('playing')
   rain.setIntensity(chapters[active]?.rain ?? 0)
   if (moveFocus) player.focus({ preventScroll: true })
   revealChapter(chapters[active])
@@ -269,7 +333,7 @@ function syncMetadata() {
   seek.disabled = video.readyState < 1
   if ((entering || entered) && pendingTime !== null) setTime(pendingTime)
   for (const [index, { number, time }] of cueCards.entries()) {
-    time.textContent = number + '   ' + clock(Math.min(chapters[index].at, duration()))
+    time.textContent = number + '   ' + formatClock(Math.min(chapters[index].at, duration()))
   }
   render()
 }
@@ -281,13 +345,24 @@ video.addEventListener('playing', () => {
   $('feedback').hidden = true
   delete screen.dataset.buffering
   if (!entered && entering) {
-    render()
-    finishEntrance()
+    if (tearCompleted) {
+      render()
+      finishEntrance()
+    } else {
+      pendingPlaybackReady = true
+    }
+  } else if (entered) {
+    ending.hidden = true
+    setExperienceState('playing')
   }
   updateControls()
 })
-video.addEventListener('waiting', () => { screen.dataset.buffering = '' })
-video.addEventListener('pause', () => { delete screen.dataset.buffering })
+video.addEventListener('waiting', () => { screen.dataset.buffering = ''; blood.setPaused(true) })
+video.addEventListener('pause', () => {
+  delete screen.dataset.buffering
+  if (entered && !video.ended) setExperienceState('paused')
+})
+video.addEventListener('seeking', () => { blood.reset() })
 
 function syncSound() {
   const muted = video.muted || !video.volume
@@ -358,14 +433,33 @@ fit.addEventListener('click', () => {
   fit.textContent = fitting ? 'Fill' : 'Fit'
   screen.classList.toggle('fit-video', fitting)
 })
-effects.addEventListener('click', () => {
-  const enabled = effects.getAttribute('aria-pressed') !== 'true'
+function applyEffectsMode(mode) {
+  effectsMode = mode
+  const enabled = mode !== 'off'
+  const labels = { cinematic: 'Effects: Full', subtle: 'Effects: Subtle', off: 'Effects: Off' }
+  const titles = {
+    cinematic: 'Visual effects: Full (click to switch)',
+    subtle: 'Visual effects: Subtle (click to switch)',
+    off: 'Visual effects: Off (click to switch)',
+  }
+  effects.textContent = labels[mode]
+  effects.dataset.mode = mode
+  effects.title = titles[mode]
   effects.setAttribute('aria-pressed', String(enabled))
+  journey.dataset.effectsMode = mode
   journey.classList.toggle('effects-off', !enabled)
   atmosphere.setEnabled(enabled)
+  atmosphere.setScale(mode === 'subtle' ? 0.55 : 1)
   rain.setEnabled(enabled)
+  rain.setScale(mode === 'subtle' ? 0.45 : 1)
+  blood.setMode(mode)
   releaseParallax.setEnabled(enabled)
   if (!entered) entranceParallax.setEnabled(enabled)
+}
+
+effects.addEventListener('click', () => {
+  const next = EFFECTS_MODES[(EFFECTS_MODES.indexOf(effectsMode) + 1) % EFFECTS_MODES.length]
+  applyEffectsMode(next)
 })
 
 const desktopFullscreen = document.fullscreenEnabled && journey.requestFullscreen
@@ -391,8 +485,7 @@ video.addEventListener('ended', () => {
   render()
   $('chapter-overlay').replaceChildren()
   ending.hidden = false
-  controls.inert = true
-  toggle.inert = true
+  setExperienceState('ended')
   clearTimeout(endingRainTimer)
   rain.setIntensity(0.42)
   endingRainTimer = setTimeout(() => {
@@ -403,8 +496,11 @@ video.addEventListener('ended', () => {
 
 function replay() {
   clearTimeout(endingRainTimer)
+  ending.hidden = true
   atmosphere.reset()
+  blood.reset()
   setTime(0)
+  setExperienceState('playing')
   rain.setIntensity(chapters[0]?.rain ?? 0)
   if (active === 0 && !$('chapter-overlay').children.length) revealChapter(chapters[0])
   player.focus({ preventScroll: true })
@@ -433,7 +529,7 @@ window.addEventListener('keydown', event => {
     arrowup: () => setVolume(video.volume + .05),
     arrowdown: () => setVolume(video.volume - .05),
   }
-  if (/^[1-4]$/.test(key)) {
+  if (/^[1-9]$/.test(key) && Number(key) <= chapters.length) {
     event.preventDefault()
     selectChapter(Number(key) - 1)
   } else if (Object.hasOwn(shortcuts, key)) {
@@ -489,9 +585,25 @@ $('share').addEventListener('click', async () => {
   }
 })
 
-initSite()
+applyEffectsMode(effectsMode)
+setExperienceState('intro')
 runOpeningChoreography()
 if (video.error || !video.getAttribute('src')) showMediaError()
 syncMetadata()
 syncSound()
 updateControls()
+
+window.addEventListener('pagehide', () => {
+  clearIntroTimers()
+  clearTimeout(noticeTimer)
+  clearTimeout(controlsTimer)
+  clearTimeout(endingRainTimer)
+  clearTimeout(overlayProtectTimer)
+  rain.destroy()
+  blood.destroy()
+  ticket.destroy()
+  atmosphere.destroy()
+  entranceParallax.destroy()
+  releaseParallax?.destroy()
+  if (objectUrl) URL.revokeObjectURL(objectUrl)
+})

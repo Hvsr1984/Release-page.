@@ -4,8 +4,8 @@
 
 A configuration-driven single-page release experience crafted for **The Moon Devs × Zone Studios AI-first developer challenge (Option 1: Release Page)** showcasing ***Veezha Veera***, a Tamil single from *OM – Chapter 1: Udhiram – The Blood Wood*.
 
-- **Live Preview:** https://release-page-kappa.vercel.app/ *(previous performance-optimized build; latest local typography & viewport-framing refinement verified locally and awaiting approval before redeploying)*
-- **Source Repository:** https://github.com/Hvsr1984/Release-page *(latest refinement committed locally pending approval before push)*
+- **Live Preview (Verified Production):** https://release-page-kappa.vercel.app/ *(deployment `dpl_5fPjmB7iN312nU7e1qF13eR31nJm` — includes UI/UX typography & viewport-framing refinement, `INTO THE BLOOD WOOD.` signature full stop, preloaded chapter thumbnails, bundled/fingerprinted assets, and immutable asset caching)*
+- **Source Repository:** https://github.com/Hvsr1984/Release-page
 
 ---
 
@@ -55,6 +55,17 @@ npm run dev
 
 ---
 
+## Live Verification & Lighthouse Benchmarks
+
+Measured against the deployed production build (`https://release-page-kappa.vercel.app/`):
+
+- **Lighthouse Desktop:** Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100** · FCP `0.5 s` · LCP `0.5 s` · TBT `70 ms` · CLS `0` · Speed Index `1.3 s` (`793 KiB`, `22` requests)
+- **Lighthouse Mobile:** Performance **90**, Accessibility **100**, Best Practices **100**, SEO **100** · FCP `2.0 s` · LCP `2.0 s` · TBT `300 ms` · CLS `0` · Speed Index `3.1 s` (`513 KiB`, `22` requests)
+- **Cold-cache Fast 3G (`200 KB/s`, `150 ms` RTT) check:** **10 / 10 runs** preloaded & decoded all 4 chapter thumbnails (`640×120` WebP) with **0** console errors, **0** failed requests, and `678 ms` median ticket-to-playback time.
+- **Responsive Navigation & Framing:** Verified **0 px** preceding-section bleed below the `56 px` sticky header across `1920×1080`, `1600×900`, `1440×900`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `430×932`, `390×844`, `375×812`, and `360×800`.
+
+---
+
 ## Documentation Index
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module graph, state machine, mobile control design, preload benchmark summary, and reuse guide.
@@ -71,6 +82,6 @@ npm run dev
   - **Google Antigravity** (codebase engineering, refactoring, test automation, headless Chromium CDP profiling & screenshot inspection).
   - **ChatGPT** (independent audit report [`Moon-Devs-Release-Audit.pdf`](../../Downloads/Moon-Devs-Release-Audit.pdf) used to identify findings `A01`–`A07`).
 - **Known limitations:**
-  - Headless Windows Chromium CDP telemetry, 11-viewport geometry assertions (`1920×1080` to `360×800`), throttled `200 KB/s` cold-cache tests, and clean-checkout checks were verified locally; real physical mobile hardware (iOS Safari / Android Chrome) was not tested directly.
-  - Because `ffmpeg`/`ffprobe` is not installed in this environment, MP4 box layout (`moov` @ tail offset `122,137,968`) was parsed directly in Node and visual states are verified via headless PNG screenshots.
-  - Latest UI/UX typography and viewport-framing changes remain **local only** (committed on local `main`) pending explicit user approval before pushing to GitHub or deploying over the live Vercel production URL.
+  - Headless Windows Chromium CDP telemetry, 11-viewport geometry assertions (`1920×1080` to `360×800`), Lighthouse CLI audits against the production URL, throttled `200 KB/s` cold-cache tests, and clean-checkout checks were verified; physical iOS Safari and Android Chrome devices were not tested directly.
+  - Because `ffmpeg`/`ffprobe` is not installed in this environment, MP4 box layout (`moov` @ tail offset `122,137,968`) was parsed directly in Node and visual states are documented via PNG screenshots.
+  - Original promotional artwork and song stems belong to their respective owners (see [`docs/MEDIA_PROVENANCE.md`](docs/MEDIA_PROVENANCE.md)); private `.mp4`, `.env`, and `dist/` artifacts are excluded via `.gitignore` and `.vercelignore`.

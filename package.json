@@ -1,9 +1,28 @@
 {
   "name": "into-the-blood-wood",
   "version": "1.0.0",
+  "description": "An interactive cinematic music release experience for Veezha Veera featuring chapter-based storytelling, audio-reactive effects, custom video controls, and responsive editorial design.",
+  "homepage": "https://release-page-kappa.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hvsr1984/Release-page.git"
+  },
+  "keywords": [
+    "javascript",
+    "html5",
+    "css3",
+    "creative-coding",
+    "cinematic-web",
+    "web-audio-api",
+    "interactive-experience",
+    "responsive-design",
+    "music-release"
+  ],
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/preview-chrome.mjs",

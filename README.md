@@ -1,87 +1,148 @@
-# Veezha Veera — Into the Blood Wood
+# INTO THE BLOOD WOOD.
 
-[![Release Entrance Preview](./docs/preview-entrance.png)](./index.html)
+### An Interactive Cinematic Music Release Experience
 
-A configuration-driven single-page release experience crafted for **The Moon Devs × Zone Studios AI-first developer challenge (Option 1: Release Page)** showcasing ***Veezha Veera***, a Tamil single from *OM – Chapter 1: Udhiram – The Blood Wood*.
+**Live Production Demo:** https://release-page-kappa.vercel.app/  
+**Repository:** https://github.com/Hvsr1984/Release-page
 
-- **Live Preview (Verified Production):** https://release-page-kappa.vercel.app/ *(deployment `dpl_5fPjmB7iN312nU7e1qF13eR31nJm` — includes UI/UX typography & viewport-framing refinement, `INTO THE BLOOD WOOD.` signature full stop, preloaded chapter thumbnails, bundled/fingerprinted assets, and immutable asset caching)*
-- **Source Repository:** https://github.com/Hvsr1984/Release-page
+> **Unofficial Creative Showcase:** Built for **The Moon Devs Software Developer Internship Creative Challenge (Option 1: Release Page)**. Not affiliated with or endorsed by the film producers, artists, or Divo Music.
+
+[![Into the Blood Wood Entrance Preview](./docs/screenshots/entrance.webp)](https://release-page-kappa.vercel.app/)
 
 ---
 
-## Quick Start (Clean Checkout or Full Local Media)
+## Project Concept
 
-Requires **Node.js 22+** and zero npm dependencies.
+Rather than presenting a music track as a static banner with an embedded link, **Into the Blood Wood** frames ***Veezha Veera*** (second single from *OM – Chapter 1: Udhiram – The Blood Wood*) as an interactive four-chapter digital cinema screening.
+
+A perforated paper admission ticket opens the screening with synchronized tearing choreography, blood-ink saturation, atmospheric rain, and real-time audio-reactive visual effects clocked directly to a single `<video>` timeline—flowing into high-contrast editorial **Release** and **Credits** sections.
+
+---
+
+## Key Features
+
+- **Blood Ink Cinema Ticket Entrance:** Asymmetric SVG-clipped admission ticket (`OM / UDHIRAM · CH. I–IV · ADMIT ONE`) with directional blood-ink fill, 8-segment perforation tear, particle burst, `Continue muted` accessibility option, and non-blocking loading/stall recovery (`Retry`, `Cancel`, `Watch official video`, `Choose local MP4`).
+- **Four Synchronized Chapters (`I–IV`):** Timed narrative transitions (*The Entrance* `0:00`, *The Blood Wood* `0:40`, *The Storm* `1:50`, *The Awakening* `2:20`) with eager preloaded `640×120` WebP thumbnails, `img.decode()` readiness, bounded retries, and keyboard hotkeys (`1–4`).
+- **Audio-Reactive Visual Engine:** Single `<video>` clock drives a 6-band Web Audio `AnalyserNode` (`src/audio.js`) fused with deterministic SHA-256 verified onset cues (`src/cinematic-cues.js`), pooled Canvas 2D blood splatters (`src/blood.js`), and depth-batched Canvas 2D rain (`src/rain.js`) with offscreen/hidden `IntersectionObserver` pausing and low-power DPR scaling.
+- **Custom Player & Engraved Seekbar:** Engraved timeline groove with chapter markers, custom rotating axe thumb interaction, `Fit`/`Fill` framing toggle, `Effects: Full / Subtle / Off` selector, fullscreen toggle, mobile options drawer (`<= 560px`), timestamp sharing (`?t=`), cinematic ending overlay, and instant **Replay**.
+- **Editorial Navigation & Credits Program:** Sticky `56px` navigation bar (`Watch`, `Release`, `Credits`) aligned directly above target sections (`0 px` overlap), signature `#D4212C` full stop on `INTO THE BLOOD WOOD.`, two-column **Release** overview, and editorial **Credits** plate showcasing `41` song and film crew credits.
+
+---
+
+## Visual Preview
+
+| Entrance Experience | Four-Chapter Player | Credits Editorial Program |
+| :---: | :---: | :---: |
+| ![Entrance](./docs/screenshots/entrance.webp) | ![Player](./docs/screenshots/player.webp) | ![Credits](./docs/screenshots/credits.webp) |
+
+---
+
+## Technology Stack
+
+- **Core:** Semantic HTML5, Modern CSS3 (`clamp()`, CSS Grid, CSS custom properties, `@supports interpolate-size`, `prefers-reduced-motion`), Vanilla ES Modules (zero external runtime or npm dependencies).
+- **Graphics & Audio:** Web Audio API (`AnalyserNode`), Canvas 2D API, inline SVG `<clipPath>` geometry.
+- **Tooling & Hosting:** Node.js (`>= 22`) custom bundler/minifier with content hashing (`scripts/build.mjs`), custom HTTP byte-range server (`scripts/serve.mjs`), Chromium CDP regression runner (`scripts/test-regression.mjs`), GitHub Actions CI, and Vercel static edge caching + Blob media redirect.
+
+---
+
+## Architecture Overview
+
+```text
+Release-page/
+├── index.html                  # Semantic single-page shell & responsive media preloads
+├── robots.txt                  # Search crawl directive
+├── vercel.json                 # Immutable /assets/* caching & MP4 byte-range redirect
+├── moondevs-smoke.mjs          # Unit, DOM integrity, cue, HTTP & standalone smoke tests
+├── src/
+│   ├── app.js                  # Playback state machine, attemptId cancellation, shortcuts
+│   ├── release.js              # Configuration manifest (chapters, credits, ticket, FX)
+│   ├── media.js                # Capability detection (local MP4 / official embed fallback)
+│   ├── site.js                 # Nav scroll alignment, loader progress, thumbnail preloading
+│   ├── atmosphere.js           # Audio FFT + deterministic cue impact synthesizer
+│   ├── audio.js                # Web Audio 6-band energy & spectral flux onset detector
+│   ├── blood.js                # Pooled margin-protected blood splatter & mist Canvas 2D
+│   ├── rain.js                 # Multi-depth Canvas 2D rain particle renderer
+│   ├── ticket.js               # Blood Ink ticket hover/tear choreography & paper particles
+│   ├── parallax.js             # rAF-smoothed desktop pointer parallax
+│   ├── cinematic-cues.js       # Precomputed percussion & bass onset cue table
+│   └── styles.css              # Design tokens, typography, layout & responsive media rules
+├── assets/                     # Optimized WebP artwork, chapter thumbnails, vector mark
+├── scripts/
+│   ├── build.mjs               # Asset fingerprinting + JS/CSS minification into dist/
+│   ├── serve.mjs               # Local static + HTTP 206 byte-range server + /api/media-status
+│   ├── preview-chrome.mjs      # Cross-platform Chrome launcher & server check
+│   ├── standalone.mjs          # Self-contained offline HTML exporter
+│   ├── test-regression.mjs     # Headless Chromium E2E test suite
+│   ├── analyze-audio.mjs       # Offline MP4 onset extractor (FFmpeg + PCM DSP)
+│   └── check.mjs               # Syntax verifier across src/ and scripts/
+└── docs/
+    ├── ARCHITECTURE.md         # Module dependency graph, state machine & preload benchmarks
+    ├── PERFORMANCE_REPORT.md   # Lighthouse & cold-cache asset optimization measurements
+    ├── MEDIA_PROVENANCE.md     # Asset provenance, clearance boundaries & governance status
+    ├── SUBMISSION_REPORT.md    # Audit findings matrix & verification breakdown
+    └── screenshots/            # Verified UI screenshots from production builds
+```
+
+---
+
+## Local Setup & Commands
+
+Requires **Node.js 22+** (no external packages or `.env` files required to run locally or build).
 
 ```sh
-# 1. Start local preview server + open Google Chrome (works cleanly with OR without private-media/)
-npm run start
+# 1. Clone the repository
+git clone https://github.com/Hvsr1984/Release-page.git
+cd Release-page
 
-# Or start only the local HTTP + byte-range server at http://127.0.0.1:4173
+# 2. Launch local preview server in Google Chrome
+npm run start
+# Or start HTTP server only at http://127.0.0.1:4173
 npm run dev
 ```
 
-### Verification Commands
+| Command | Description |
+|---|---|
+| `npm run lint` | Runs `node --check` syntax verification on all modules in `src/` and `scripts/` |
+| `npm run build` | Bundles JS/CSS, minifies, and fingerprints assets into `dist/` |
+| `npm run preview` | Serves the built `dist/` bundle locally via Node HTTP byte-range server |
+| `npm run preview:check` | Verifies HTML, JS modules, and `/api/media-status` responses cleanly |
+| `npm run standalone` | Generates self-contained `dist/Blood-Wood-Preview.html` (handles clean checkouts) |
+| `npm test` | Executes `moondevs-smoke.mjs` assertions (cues, IDs, headings, HTTP 206/404, standalone script) |
+| `npm run test:regression` | Runs 4 Chromium CDP E2E suites (fallback embed, slow-stream cancellation, `360px` controls, replay & framing) |
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run lint` | Runs `node --check` syntax validation across all `src/` and `scripts/` modules |
-| `npm run build` | Builds deployable static assets into `dist/` |
-| `npm run standalone` | Generates self-contained `dist/Blood-Wood-Preview.html` (embeds local MP4 if present, clean fallback if absent) |
-| `npm run preview:check` | Verifies static HTML/module serving and byte-range streaming (`206` when local MP4 present, clean mode when absent) |
-| `npm test` | Runs `moondevs-smoke.mjs` unit, DOM/ID, heading, chapter boundary, cue integrity & HTTP range checks |
-| `npm run test:regression` | Runs headless Chromium E2E checks: clean checkout + official embed, slow-stream stall/cancel/muted-retry, `360px` controls geometry |
+### Clean Checkout vs. Local Full-Media Mode
 
----
-
-## Capability-Aware Media Modes (Local vs Hosted / Clean Checkout)
-
-`private-media/` and `*.mp4` are excluded from Git via `.gitignore`. [`src/media.js`](src/media.js) probes `/api/media-status` (or HTTP `HEAD`) and adapts capabilities automatically without throwing broken `404` requests on startup:
-
-| Mode | Trigger | Capabilities Enabled | Behavior |
-| :--- | :--- | :--- | :--- |
-| **Mode A (`local-direct`)** | `private-media/veezha-veera.mp4` present OR user picks a local `.mp4` via file picker | Full Web Audio 6-band FFT + onset cues, Blood Splatter FX, Canvas Rain, Chapter IV sync, Custom Seek/Volume, `Fit`/`Fill` | HTTP `206` local streaming (`preload="metadata"` -> `auto` on ticket hover/focus/click) |
-| **Mode B (`rights-cleared-demo`)** | Reserved `release.publicMediaPath` slot in [`src/release.js`](src/release.js) (`null` by default) | Direct `<video>` controls, optional Web Audio FFT (`Fit`/`Fill`, volume, seek) | Used only when a cleared public asset is configured |
-| **Mode C (`official-embed`)** | Clean checkout (`private-media/` absent) or recovery fallback button **Watch official video** | Official verified **Divo Music** YouTube embed (`youtube-nocookie.com/embed/-ZnYdmreOrk`) | Honestly disables local-only audio FFT, `Fit`/`Fill`, and custom effect toggles over the external iframe |
+Private high-bitrate video files (`private-media/*.mp4`) are excluded from Git tracking via `.gitignore`.  
+When cloning cleanly without local `.mp4` media, [`src/media.js`](src/media.js) detects `/api/media-status` and automatically offers:
+- **Official Divo Music YouTube Embed (`Mode C`)** with unsupported local-only FFT/Fit controls cleanly hidden, or
+- **Local MP4 File Picker (`Choose local MP4`)** to unlock full Web Audio FFT analysis and Canvas FX offline.
 
 ---
 
-## Core Engineering & Interaction Features
+## Responsive Framing & Performance Verification
 
-- **Blood Ink × Cinema Ticket Entrance ([`src/ticket.js`](src/ticket.js)):** Asymmetric parchment ticket (`OM / UDHIRAM · ADMIT ONE · PLAY VEEZHA VEERA · CH. I–IV`). Hover fills the main body with deep crimson ink while leaving the detachable stub untouched; clicking fires `video.play()`, unlocks Web Audio (when sound is enabled), tears 8 perforation segments (`750ms`), emits Canvas 2D paper-fiber fragments, and transitions into playback—or into non-blocking loading/stall recovery (`Loading video…` -> `Retry` / `Watch official video` / `Choose local MP4` / `Cancel`).
-- **Stall Cancellation & Muted Invariant ([`src/app.js`](src/app.js)):** Monotonic `attemptId` tokens prevent stale `play()`/`playing` events from hijacking the viewport after clicking **Cancel**, and **Continue muted** retries stay strictly muted.
-- **Audio-Reactive Atmosphere & Pooled Blood Engine ([`src/atmosphere.js`](src/atmosphere.js), [`src/audio.js`](src/audio.js), [`src/blood.js`](src/blood.js), [`src/rain.js`](src/rain.js)):** Single `<video id="media">` clock (`video.currentTime`) drives chapter transitions (`I–IV`), Web Audio 6-band FFT + spectral flux onset detection, precomputed deterministic onset cues ([`src/cinematic-cues.js`](src/cinematic-cues.js)), 3-level margin-protected Canvas 2D splatters (`Effects: Full` / `Subtle` / `Off`), and selective Chapter III rain.
-- **Responsive Controls & Semantic Accessibility:** Single dynamic `<h1>` maintained across intro (`#entrance-title`), playback (`#title`), and official embed states; `tabular-nums` time readout with accessible `#options-toggle` drawer at `<= 560px` (`360px`+ safe with `>= 44px` touch targets); native `<dialog id="artwork-viewer">` modal with focus restoration; full `prefers-reduced-motion: reduce` support.
+### Responsive & Toolbar-Aware Navigation Framing
+- Verified **0 px** preceding-section bleed below the sticky `56 px` header across realistic Chrome usable areas (`1352×618` for `1366×768`, `1424×768` for `1440×900`, `1904×948` for `1920×1080`) as well as `1024×768`, `768×1024`, `430×932`, `390×844`, `375×812`, and `360×800`.
+- Credits portrait preserves a prominent **`328 × 437 px`** (`3:4`) editorial aspect ratio on desktop layouts without compressing under Chrome toolbar heights, paired with natural vertical scrolling.
 
----
+### Live Production Lighthouse & Network Checks (`https://release-page-kappa.vercel.app/`)
 
-## Live Verification & Lighthouse Benchmarks
+> Note: Historical Lighthouse runs (`Performance 99` Desktop / `90` Mobile) were recorded after production bundling and asset optimization (`commit 2ddea99`); `2eb8689` updated CSS spacing exclusively for Credits portrait height restoration without modifying scripts or assets, and was re-verified via Chromium CDP across `1352×618`, `1424×768`, `1904×948`, and `390×844`. Detailed metrics are in [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md).
 
-Measured against the deployed production build (`https://release-page-kappa.vercel.app/`):
-
-- **Lighthouse Desktop:** Performance **99**, Accessibility **100**, Best Practices **100**, SEO **100** · FCP `0.5 s` · LCP `0.5 s` · TBT `70 ms` · CLS `0` · Speed Index `1.3 s` (`793 KiB`, `22` requests)
-- **Lighthouse Mobile:** Performance **90**, Accessibility **100**, Best Practices **100**, SEO **100** · FCP `2.0 s` · LCP `2.0 s` · TBT `300 ms` · CLS `0` · Speed Index `3.1 s` (`513 KiB`, `22` requests)
-- **Cold-cache Fast 3G (`200 KB/s`, `150 ms` RTT) check:** **10 / 10 runs** preloaded & decoded all 4 chapter thumbnails (`640×120` WebP) with **0** console errors, **0** failed requests, and `678 ms` median ticket-to-playback time.
-- **Responsive Navigation & Framing:** Verified **0 px** preceding-section bleed below the `56 px` sticky header across `1920×1080`, `1600×900`, `1440×900`, `1366×768`, `1280×720`, `1024×768`, `768×1024`, `430×932`, `390×844`, `375×812`, and `360×800`.
+- **Desktop Lighthouse (`2ddea99` live):** Performance **99** · Accessibility **100** · Best Practices **100** · SEO **100** · FCP `0.5 s` · LCP `0.5 s` · TBT `70 ms` · CLS `0` (`793 KiB`, `22` requests).
+- **Mobile Lighthouse (`2ddea99` live):** Performance **90** · Accessibility **100** · Best Practices **100** · SEO **100** · FCP `2.0 s` · LCP `2.0 s` · TBT `300 ms` · CLS `0` (`513 KiB`, `22` requests).
+- **Cold-Cache Fast 3G (`200 KB/s`, `150 ms` RTT):** **10 / 10 runs** preloaded all 4 chapter thumbnails (`640×120` WebP) with `0` console errors and `0` failed asset requests.
 
 ---
 
-## Documentation Index
+## Media Attribution & Known Limitations
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module graph, state machine, mobile control design, preload benchmark summary, and reuse guide.
-- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Asset optimization, production bundling/fingerprinting, chapter thumbnail preloading, and Lighthouse benchmarks.
-- [`docs/MEDIA_PROVENANCE.md`](docs/MEDIA_PROVENANCE.md) — Complete file-by-file media inventory, `vercel.json` Blob governance status, and rights verification boundaries.
-- [`docs/SUBMISSION_REPORT.md`](docs/SUBMISSION_REPORT.md) — Audit resolution matrix (`A01`–`A07`), verified test/measurement matrix, and unverified constraints.
-- [`docs/INTERVIEW_PREP.md`](docs/INTERVIEW_PREP.md) — Technical & architectural walkthrough notes grounded in the repository.
+- **Media Attribution:** Music credits and promotional video belong to Divo Music / Warner Music India and the respective artists (`Sai Abhyankkar`, `Tippu`, `Arun Srinivasan`) and film team (`Rajkumar Periasamy`, `Dhanush`). See [`docs/MEDIA_PROVENANCE.md`](docs/MEDIA_PROVENANCE.md) for the full asset provenance ledger and hosting clearance boundaries (`vercel.json` redirect vs. public showcase use).
+- **AI Assistance Disclosure:** Google Antigravity and ChatGPT assisted with architecture refactoring, CDP browser regression automation, WebP optimization, and CSS/performance audits; all shipped behavior, media provenance disclosures, and live tests were verified directly.
+- **Known Limitations:** Automated browser and performance checks were conducted on Windows 11 Chromium and Lighthouse CLI (headful + headless + touch/network emulation); physical iOS Safari and Android Chrome devices were not tested directly.
 
 ---
 
-## AI Tools Declaration & Limitations
+## Author
 
-- **AI tools used:**
-  - **Google Antigravity** (codebase engineering, refactoring, test automation, headless Chromium CDP profiling & screenshot inspection).
-  - **ChatGPT** (independent audit report [`Moon-Devs-Release-Audit.pdf`](../../Downloads/Moon-Devs-Release-Audit.pdf) used to identify findings `A01`–`A07`).
-- **Known limitations:**
-  - Headless Windows Chromium CDP telemetry, 11-viewport geometry assertions (`1920×1080` to `360×800`), Lighthouse CLI audits against the production URL, throttled `200 KB/s` cold-cache tests, and clean-checkout checks were verified; physical iOS Safari and Android Chrome devices were not tested directly.
-  - Because `ffmpeg`/`ffprobe` is not installed in this environment, MP4 box layout (`moov` @ tail offset `122,137,968`) was parsed directly in Node and visual states are documented via PNG screenshots.
-  - Original promotional artwork and song stems belong to their respective owners (see [`docs/MEDIA_PROVENANCE.md`](docs/MEDIA_PROVENANCE.md)); private `.mp4`, `.env`, and `dist/` artifacts are excluded via `.gitignore` and `.vercelignore`.
+**Harshvardhan** — [GitHub @Hvsr1984](https://github.com/Hvsr1984)

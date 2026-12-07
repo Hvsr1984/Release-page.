@@ -2,6 +2,17 @@ dist/
 node_modules/
 private-media/
 .git/
+.vercel/
+.env
+.env.*
 *.mp4
 *.mov
+*.webm
 *.zip
+*.log
+ux-audit/
+playwright-report/
+test-results/
+.gemini/
+.antigravity/
+.cursor/

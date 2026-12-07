@@ -23,12 +23,26 @@ try {
     await listen(0)
   }
   const url = 'http://127.0.0.1:' + server.address().port
-  const page = await fetch(url)
-  const media = await fetch(url + '/private-media/veezha-veera.mp4', { headers: { Range: 'bytes=0-31' } })
-  if (!page.ok || !(await page.text()).includes('<html') || media.status !== 206 || (await media.arrayBuffer()).byteLength !== 32) {
-    throw new Error('Preview verification failed. Check index.html and private-media/veezha-veera.mp4.')
+  const [page, appScript, mediaModule, mediaStatus] = await Promise.all([
+    fetch(url),
+    fetch(url + '/src/app.js'),
+    fetch(url + '/src/media.js'),
+    fetch(url + '/api/media-status'),
+  ])
+  const pageHtml = await page.text()
+  if (!page.ok || !pageHtml.includes('<html') || !appScript.ok || !mediaModule.ok || !mediaStatus.ok) {
+    throw new Error('Preview verification failed. Core HTML or module assets failed to serve.')
   }
-  console.log('Page and original video are ready at ' + url)
+  const status = await mediaStatus.json()
+  if (status.localClipAvailable) {
+    const media = await fetch(url + '/private-media/veezha-veera.mp4', { headers: { Range: 'bytes=0-31' } })
+    if (media.status !== 206 || (await media.arrayBuffer()).byteLength !== 32) {
+      throw new Error('Preview verification failed. Local private-media/veezha-veera.mp4 exists but byte-range serving failed.')
+    }
+    console.log(`Page and local MP4 ready at ${url} (Mode A: direct playback, ${status.localClipBytes} bytes)`)
+  } else {
+    console.log(`Clean-checkout preview ready at ${url} (private-media/veezha-veera.mp4 absent; official embed & local file-picker fallback active)`)
+  }
   if (checking) {
     server.close()
   } else {

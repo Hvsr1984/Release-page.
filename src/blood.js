@@ -65,7 +65,8 @@ export function createBloodSystem(canvas, container, motionQuery, config = {}) {
     const rect = container.getBoundingClientRect()
     width = Math.max(1, Math.round(rect.width))
     height = Math.max(1, Math.round(rect.height))
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || Boolean(navigator.connection?.saveData)
+    dpr = lowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -398,7 +399,6 @@ export function createBloodSystem(canvas, container, motionQuery, config = {}) {
 
   document.addEventListener('visibilitychange', onVisibility)
   motionQuery.addEventListener('change', onMotion)
-  resize()
 
   return {
     trigger(level, chapterProfile, strength) {

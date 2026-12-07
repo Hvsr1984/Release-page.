@@ -1,0 +1,7 @@
+dist/
+node_modules/
+private-media/
+.git/
+*.mp4
+*.mov
+*.zip

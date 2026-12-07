@@ -219,25 +219,26 @@ export function createCinemaTicket(button, particleCanvas, motionQuery, config =
       timers.push(setTimeout(() => playTearSound(getAudioContext()), 35))
     }
 
+    const step = (ratio, fn) => timers.push(setTimeout(fn, Math.round(tearDuration * ratio)))
     return new Promise(resolve => {
-      // Phase B (100ms): sequential perforation break + paper particles
-      timers.push(setTimeout(() => {
+      // Phase B (~13%): sequential perforation break + paper fragments
+      step(0.13, () => {
         button.dataset.tear = 'perforating'
         perfSegments.forEach((seg, index) => {
-          seg.style.transitionDelay = `${index * 16}ms`
+          seg.style.transitionDelay = `${index * 14}ms`
         })
         spawnPaperParticles()
-      }, 95))
+      })
 
-      // Phase C (300ms): physical body & stub separation
-      timers.push(setTimeout(() => {
+      // Phase C (~38%): physical body & stub separation right along jagged teeth
+      step(0.38, () => {
         button.dataset.tear = 'separating'
-      }, 280))
+      })
 
-      // Phase D (550ms -> 750ms): dissolve & release control
-      timers.push(setTimeout(() => {
+      // Phase D (~72%): dissolving into reveal
+      step(0.72, () => {
         button.dataset.tear = 'dissolving'
-      }, 540))
+      })
 
       timers.push(setTimeout(() => {
         state = 'torn'

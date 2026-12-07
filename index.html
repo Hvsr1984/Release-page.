@@ -4,10 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080909">
-  <meta name="description" content="Enter the Blood Wood. Watch Veezha Veera, the lyrical video from Into the Blood Wood, in four chapters.">
+  <meta name="description" content="Into the Blood Wood — Veezha Veera, a Tamil single from OM – Chapter 1: Udhiram, presented as a four-chapter release experience.">
   <title>Veezha Veera — Into the Blood Wood</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="./assets/entrance-forest.webp" type="image/webp">
+  <link rel="dns-prefetch" href="https://pcha0nrdwhk9xzd8.public.blob.vercel-storage.com">
+  <link rel="preconnect" href="https://pcha0nrdwhk9xzd8.public.blob.vercel-storage.com" crossorigin>
+  <link rel="preload" as="image" href="./assets/entrance-forest-800.webp" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/entrance-forest.webp" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/om-poster-mobile.webp" type="image/webp" media="(max-width: 760px) and (orientation: portrait)" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/om-poster-640.webp" type="image/webp" media="(max-width: 760px) and (orientation: landscape)" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/om-poster.webp" type="image/webp" media="(min-width: 761px)" fetchpriority="high">
+  <link rel="modulepreload" href="./src/release.js">
+  <link rel="modulepreload" href="./src/media.js">
+  <link rel="modulepreload" href="./src/site.js">
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/app.js"></script>
 </head>
@@ -28,17 +37,42 @@
     </button>
   </header>
   <main id="top">
-    <section class="cinema" id="journey" data-state="intro" aria-labelledby="title">
+    <svg class="ticket-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <clipPath id="ticket-body-clip" clipPathUnits="objectBoundingBox">
+          <path d="M0.026,0 L0.974,0 A0.026,0.067 0 0,0 1,0.067 L0.988,0.14 L1,0.22 L0.985,0.31 L1,0.40 L0.987,0.49 L1,0.58 L0.985,0.67 L1,0.76 L0.987,0.85 L1,0.933 A0.026,0.067 0 0,0 0.974,1 L0.026,1 A0.026,0.067 0 0,0 0,0.933 L0,0.067 A0.026,0.067 0 0,0 0.026,0 Z"/>
+        </clipPath>
+        <clipPath id="ticket-stub-clip" clipPathUnits="objectBoundingBox">
+          <path d="M0.132,0 L0.916,0 A0.084,0.067 0 0,0 1,0.067 L1,0.933 A0.084,0.067 0 0,0 0.916,1 L0.132,1 A0.084,0.067 0 0,0 0.048,0.933 L0.007,0.85 L0.048,0.76 L0,0.67 L0.048,0.58 L0.007,0.49 L0.048,0.40 L0,0.31 L0.048,0.22 L0.010,0.14 L0.048,0.067 A0.084,0.067 0 0,0 0.132,0 Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+    <section class="cinema" id="journey" data-state="intro" aria-labelledby="entrance-title">
       <div class="screen" id="screen" data-chapter="entrance">
-        <video id="media" src="./private-media/veezha-veera.mp4" playsinline preload="metadata" crossorigin="anonymous" aria-label="Veezha Veera lyrical video"></video>
+        <video id="media" data-src="./private-media/veezha-veera.mp4" playsinline preload="metadata" crossorigin="anonymous" aria-label="Veezha Veera lyrical video"></video>
+        <div id="official-embed-host" class="official-embed-host" hidden></div>
+        <div id="embed-bar" class="embed-bar" hidden>
+          <span class="embed-badge label">Official Divo Music Video &middot; Audio-reactive FX disabled on external embed</span>
+          <div class="embed-bar-actions">
+            <button id="embed-choose-file" class="recovery-chip" type="button">Load local MP4 for full FX</button>
+            <button id="embed-close" class="recovery-chip" type="button">Back to entrance</button>
+          </div>
+        </div>
         <div class="player-ui" id="player-ui" tabindex="-1" inert>
           <button id="toggle-playback" class="video-toggle" type="button" aria-label="Play video" hidden></button>
           <div class="playback-atmosphere" id="atmosphere" aria-hidden="true"><div class="atmosphere-particles"></div></div>
+          <canvas id="rain-canvas" class="rain-canvas" aria-hidden="true"></canvas>
           <canvas id="blood-canvas" class="blood-canvas" aria-hidden="true"></canvas>
           <div id="chapter-overlay" class="chapter-overlay" aria-hidden="true"></div>
           <span class="buffering-label" role="status">Buffering video</span>
-          <div id="media-controls" class="media-controls" role="group" aria-label="Video controls" hidden inert>
-            <input id="video-seek" class="video-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video" disabled>
+          <div id="media-controls" class="media-controls" role="group" aria-label="Video controls" data-options-open="false" hidden inert>
+            <div class="seek-wrap" id="seek-wrap">
+              <div class="seek-groove" aria-hidden="true">
+                <div class="seek-progress"></div>
+                <div id="seek-marks" class="seek-marks"></div>
+              </div>
+              <input id="video-seek" class="video-seek" type="range" min="0" max="1000" value="0" aria-label="Seek video" aria-valuetext="0:00 of 3:58" disabled>
+            </div>
             <div class="controls-bar">
               <div class="controls-playback">
                 <button id="play-command" class="media-button" type="button" aria-label="Play video" title="Play / pause (Space)">
@@ -47,12 +81,20 @@
                 <button id="enable-sound" class="media-button" type="button" aria-label="Mute sound" title="Mute / unmute (M)">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="sound-icon" d="M15 9q4 3 0 6m2-8q7 5 0 10"/></svg>
                 </button>
-                <input id="volume" class="volume" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume">
                 <span id="video-time" class="video-time">0:00 <span aria-hidden="true">/</span> 3:58</span>
               </div>
-              <div class="controls-options">
-                <button id="fit-mode" class="media-button media-text" type="button" aria-pressed="false" title="Switch between fit and fill">Fit</button>
-                <button id="visual-effects" class="media-button media-text" type="button" aria-pressed="true" data-mode="cinematic" title="Visual effects: Full (click to switch)">Effects: Full</button>
+              <div class="controls-trailing">
+                <div id="controls-options" class="controls-options">
+                  <label class="volume-control">
+                    <span class="sr-only">Volume</span>
+                    <input id="volume" class="volume" type="range" min="0" max="1" step=".05" value="1" aria-label="Volume">
+                  </label>
+                  <button id="fit-mode" class="media-button media-text" type="button" aria-pressed="false" title="Switch between fit and fill">Fit</button>
+                  <button id="visual-effects" class="media-button media-text" type="button" aria-pressed="true" data-mode="cinematic" title="Visual effects: Full (click to switch)">Effects: Full</button>
+                </div>
+                <button id="options-toggle" class="media-button options-toggle" type="button" aria-expanded="false" aria-controls="controls-options" aria-label="Playback and visual effect options" title="Options">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 12h4m4 0h8M4 17h12m4 0h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+                </button>
                 <button id="fullscreen" class="media-button" type="button" aria-label="Fullscreen" title="Fullscreen (F)" hidden>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
                 </button>
@@ -61,19 +103,29 @@
           </div>
           <div class="media-feedback" id="feedback" hidden>
             <p id="video-status" role="status"></p>
-            <button id="recover" type="button">Play video</button>
+            <div class="feedback-actions">
+              <button id="recover" type="button">Try playback</button>
+              <button id="recover-official" type="button" hidden>Watch official video (YouTube)</button>
+              <button id="recover-file" type="button" hidden>Choose local MP4</button>
+              <a class="editorial-link" href="#release">Explore release</a>
+            </div>
           </div>
           <div class="ending" id="ending" aria-labelledby="ending-title" hidden>
             <picture class="ending-backdrop" aria-hidden="true">
               <source media="(max-width: 760px) and (orientation: portrait)" srcset="./assets/om-poster-mobile.webp" type="image/webp">
+              <source media="(max-width: 760px) and (orientation: landscape)" srcset="./assets/om-poster-640.webp" type="image/webp">
               <source srcset="./assets/om-poster.webp" type="image/webp">
               <img class="ending-poster" src="./assets/om-poster.jpg" width="1024" height="576" alt="" loading="lazy" decoding="async">
             </picture>
             <div class="ending-scrim" aria-hidden="true"></div>
             <div class="ending-content">
-              <p class="label">VEEZHA VEERA</p>
-              <h2 id="ending-title">Into the<br>Blood Wood<span>.</span></h2>
+              <p class="ending-support">Into the Blood Wood</p>
+              <h2 id="ending-title" class="ending-headline">Veezha<br>Veera</h2>
               <div class="ending-actions">
+                <span class="ending-torn-stub" aria-hidden="true">
+                  <span class="ending-stub-serial">001</span>
+                  <span class="ending-stub-bars"></span>
+                </span>
                 <button id="replay" class="ink-button" type="button">
                   <span class="ink-button-bg" aria-hidden="true"></span>
                   <span class="ink-button-label">Replay experience <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg></span>
@@ -87,25 +139,48 @@
       </div>
       <div class="chapter-panel" id="chapter-panel" hidden inert>
         <div class="chapter-info">
-          <div><p class="label section-label"><span></span>OM / UDHIRAM</p><h1 id="title">Veezha Veera</h1></div>
+          <div><p class="label section-label"><span></span>OM / UDHIRAM</p><h2 id="title" class="chapter-title">Veezha Veera</h2></div>
           <p class="playing-chapter" aria-live="polite" aria-atomic="true"><span id="chapter-counter">I / IV</span> <strong id="chapter-title">The Entrance</strong></p>
         </div>
         <nav class="chapter-strip" aria-label="Video chapters">
-          <button class="chapter" type="button" data-cue="0" aria-current="step"><span class="cue-time"><span aria-hidden="true">I</span> 0:00</span><span>The Entrance</span></button>
-          <button class="chapter" type="button" data-cue="1"><span class="cue-time"><span aria-hidden="true">II</span> 0:40</span><span>The Blood Wood</span></button>
-          <button class="chapter" type="button" data-cue="2"><span class="cue-time"><span aria-hidden="true">III</span> 1:50</span><span>The Storm</span></button>
-          <button class="chapter" type="button" data-cue="3"><span class="cue-time"><span aria-hidden="true">IV</span> 2:20</span><span>The Awakening</span></button>
+          <button class="chapter" type="button" data-cue="0" aria-current="step">
+            <span class="chapter-frame" data-frame="entrance" aria-hidden="true"><img class="chapter-thumb" src="./assets/chapter-01-the-entrance.webp" width="640" height="120" alt="" decoding="async" fetchpriority="high"></span>
+            <span class="chapter-caption"><span class="cue-time"><span aria-hidden="true">I</span> &middot; 0:00</span><span class="chapter-name">The Entrance</span></span>
+          </button>
+          <button class="chapter" type="button" data-cue="1">
+            <span class="chapter-frame" data-frame="blood-wood" aria-hidden="true"><img class="chapter-thumb" src="./assets/chapter-02-the-blood-wood.webp" width="640" height="120" alt="" decoding="async" fetchpriority="high"></span>
+            <span class="chapter-caption"><span class="cue-time"><span aria-hidden="true">II</span> &middot; 0:40</span><span class="chapter-name">The Blood Wood</span></span>
+          </button>
+          <button class="chapter" type="button" data-cue="2">
+            <span class="chapter-frame" data-frame="storm" aria-hidden="true"><img class="chapter-thumb" src="./assets/chapter-03-the-storm.webp" width="640" height="120" alt="" decoding="async" fetchpriority="high"></span>
+            <span class="chapter-caption"><span class="cue-time"><span aria-hidden="true">III</span> &middot; 1:50</span><span class="chapter-name">The Storm</span></span>
+          </button>
+          <button class="chapter" type="button" data-cue="3">
+            <span class="chapter-frame" data-frame="awakening" aria-hidden="true"><img class="chapter-thumb" src="./assets/chapter-04-the-awakening.webp" width="640" height="120" alt="" decoding="async" fetchpriority="high"></span>
+            <span class="chapter-caption"><span class="cue-time"><span aria-hidden="true">IV</span> &middot; 2:20</span><span class="chapter-name">The Awakening</span></span>
+          </button>
         </nav>
       </div>
       <div class="entrance" id="entrance-gate" data-stage="intro" aria-labelledby="entrance-title">
+        <div class="cinema-loader" id="cinema-loader" aria-hidden="true">
+          <span class="cinema-loader-track"><span class="cinema-loader-fill"></span></span>
+          <span class="cinema-loader-badge">
+            <img src="./assets/mark.svg" width="14" height="14" alt="">
+            <span>PREPARING SCREENING</span>
+          </span>
+        </div>
         <div class="entrance-forest-layer" aria-hidden="true">
-          <img class="entrance-image" src="./assets/entrance-forest.webp" width="1920" height="1080" alt="" fetchpriority="high">
+          <picture>
+            <source media="(max-width: 760px)" srcset="./assets/entrance-forest-800.webp" type="image/webp">
+            <img class="entrance-image" src="./assets/entrance-forest.webp" width="1440" height="810" alt="" fetchpriority="high" decoding="sync">
+          </picture>
         </div>
         <div class="entrance-poster-layer" aria-hidden="true">
           <picture>
             <source media="(max-width: 760px) and (orientation: portrait)" srcset="./assets/om-poster-mobile.webp" type="image/webp">
+            <source media="(max-width: 760px) and (orientation: landscape)" srcset="./assets/om-poster-640.webp" type="image/webp">
             <source srcset="./assets/om-poster.webp" type="image/webp">
-            <img class="entrance-poster" src="./assets/om-poster.jpg" width="1024" height="576" alt="" fetchpriority="high">
+            <img class="entrance-poster" src="./assets/om-poster.jpg" width="1024" height="576" alt="" fetchpriority="high" decoding="async">
           </picture>
         </div>
         <div class="entrance-weather" aria-hidden="true">
@@ -115,29 +190,20 @@
           <div class="entrance-light"></div>
           <div class="entrance-blood-glow"></div>
           <div class="entrance-grain"></div>
+          <canvas id="entrance-rain-canvas" class="entrance-rain-canvas" aria-hidden="true"></canvas>
         </div>
         <div class="entrance-content">
           <div class="entrance-stack">
             <p class="entrance-kicker label"><span></span> OM / UDHIRAM</p>
-            <h2 id="entrance-title">
+            <h1 id="entrance-title" class="entrance-headline">
               <span class="title-line"><span>Into the</span></span>
-              <span class="title-line"><span>Blood Wood<em aria-hidden="true">.</em></span></span>
-            </h2>
-            <p class="entrance-sub">A cinematic music release experience.</p>
-            <p class="entrance-track label">VEEZHA VEERA</p>
+              <span class="title-line"><span>Blood Wood</span></span>
+            </h1>
+            <p class="entrance-song">Veezha Veera</p>
+            <p class="entrance-sub">A Tamil single from <em>OM</em></p>
             <div class="ticket-stage">
               <canvas id="ticket-particles" class="ticket-particles" aria-hidden="true"></canvas>
-              <svg class="ticket-defs" width="0" height="0" aria-hidden="true">
-                <defs>
-                  <clipPath id="ticket-body-clip" clipPathUnits="objectBoundingBox">
-                    <path d="M0.026,0 L0.974,0 A0.026,0.067 0 0,0 1,0.067 L0.988,0.14 L1,0.22 L0.985,0.31 L1,0.40 L0.987,0.49 L1,0.58 L0.985,0.67 L1,0.76 L0.987,0.85 L1,0.933 A0.026,0.067 0 0,0 0.974,1 L0.026,1 A0.026,0.067 0 0,0 0,0.933 L0,0.067 A0.026,0.067 0 0,0 0.026,0 Z"/>
-                  </clipPath>
-                  <clipPath id="ticket-stub-clip" clipPathUnits="objectBoundingBox">
-                    <path d="M0.132,0 L0.916,0 A0.084,0.067 0 0,0 1,0.067 L1,0.933 A0.084,0.067 0 0,0 0.916,1 L0.132,1 A0.084,0.067 0 0,0 0.048,0.933 L0.007,0.85 L0.048,0.76 L0,0.67 L0.048,0.58 L0.007,0.49 L0.048,0.40 L0,0.31 L0.048,0.22 L0.010,0.14 L0.048,0.067 A0.084,0.067 0 0,0 0.132,0 Z"/>
-                  </clipPath>
-                </defs>
-              </svg>
-              <button id="enter-experience" class="cinema-ticket" type="button" aria-label="Enter the experience — Admit One">
+              <button id="enter-experience" class="cinema-ticket" type="button">
                 <span class="ticket-body">
                   <span class="ticket-paper-grain" aria-hidden="true"></span>
                   <span class="ticket-ink-layer" aria-hidden="true">
@@ -167,11 +233,11 @@
                   <span class="ticket-body-inner">
                     <span class="ticket-top-row">
                       <span class="ticket-kicker" aria-hidden="true">OM / UDHIRAM</span>
-                      <span class="ticket-meta" aria-hidden="true">VEEZHA VEERA / CH. I&ndash;IV</span>
+                      <span class="ticket-meta" aria-hidden="true">CH. I&ndash;IV</span>
                     </span>
-                    <span class="ticket-admit" aria-hidden="true">ADMIT ONE.</span>
+                    <span class="ticket-admit" aria-hidden="true">Admit One</span>
                     <span class="ticket-cta-row">
-                      <span id="enter-label" class="ticket-cta-text">Enter the experience</span>
+                      <span id="enter-label" class="ticket-cta-text">Play Veezha Veera</span>
                       <svg class="ticket-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
                     </span>
                   </span>
@@ -202,23 +268,31 @@
                 <span>Continue muted</span>
               </button>
             </div>
-            <p class="entrance-status" id="entrance-status" role="status"></p>
+            <p class="entrance-status" id="entrance-status" role="status" aria-live="polite"></p>
+            <div class="entrance-recovery" id="entrance-recovery" hidden>
+              <button id="entry-retry" class="recovery-chip recovery-chip-primary" type="button">Retry</button>
+              <button id="entry-official" class="recovery-chip" type="button">Watch official video</button>
+              <button id="entry-file" class="recovery-chip" type="button">Choose local MP4</button>
+              <button id="entry-cancel" class="recovery-chip" type="button">Cancel</button>
+              <a id="entry-explore" class="recovery-link" href="#release">Explore release</a>
+            </div>
           </div>
         </div>
       </div>
-      <canvas id="rain-canvas" class="rain-canvas" aria-hidden="true"></canvas>
       <input type="file" id="video-file" accept="video/mp4,.mp4" hidden>
     </section>
     <section id="release" class="release content-section" aria-labelledby="release-title">
       <div class="section-heading">
         <p class="label section-label"><span></span> 01 / THE RELEASE</p>
-        <h2 id="release-title" class="reveal-heading">THE BLOOD<br>WOOD.</h2>
+        <h2 id="release-title" class="reveal-heading">VEEZHA<br>VEERA</h2>
+        <p class="release-film-title">OM &ndash; Chapter 1: Udhiram &ndash; The Blood Wood</p>
       </div>
       <figure class="release-art">
         <div class="release-poster-frame">
           <picture>
+            <source media="(max-width: 760px)" srcset="./assets/om-poster-640.webp" type="image/webp">
             <source srcset="./assets/om-poster.webp" type="image/webp">
-            <img src="./assets/om-poster.jpg" width="1024" height="576" alt="Promotional poster for OM showing a central character in a rain-soaked forest" loading="lazy" decoding="async">
+            <img src="./assets/om-poster.jpg" width="1024" height="576" alt="Promotional poster for OM showing a central character in a rain-soaked forest" loading="lazy" decoding="async" fetchpriority="low">
           </picture>
         </div>
         <figcaption class="release-caption">
@@ -230,8 +304,7 @@
         </figcaption>
       </figure>
       <div class="release-copy">
-        <p>Veezha Veera is the second single from <em>OM &ndash; Chapter 1: Udhiram &ndash; The Blood Wood</em>. Composed and produced by Sai Abhyankkar, featuring vocals by Tippu and Sai Abhyankkar, with lyrics by Arun Srinivasan.</p>
-        <p>Experience the music through four distinct cinematic chapters &mdash; from the mystery of The Entrance to the intensity of The Awakening.</p>
+        <p>Veezha Veera is the second single from the film. Composed and produced by Sai Abhyankkar, featuring vocals by Tippu and Sai Abhyankkar, with lyrics by Arun Srinivasan.</p>
         <div class="release-links">
           <a class="stream-link" href="https://music.apple.com/us/album/veezha-veera-from-om-chapter-1-udhiram-the-blood-wood/6824473544" target="_blank" rel="noopener noreferrer">Listen on Apple Music <span aria-hidden="true">&#8599;</span></a>
         </div>
@@ -253,9 +326,18 @@
           <h2 id="credits-title" class="reveal-heading">CREDITS.</h2>
         </div>
         <p class="credits-intro">Music production, vocalists, and film crew behind Veezha Veera from <em>OM &ndash; Chapter 1: Udhiram &ndash; The Blood Wood</em>.</p>
-        <figure class="credits-plate">
-          <img src="./assets/blood-wood.jpg" width="1672" height="941" alt="Atmospheric red-lit monolith concept artwork in a dark forest" loading="lazy" decoding="async">
-          <figcaption>Into the Blood Wood concept artwork</figcaption>
+        <figure class="credits-plate" id="credits-plate" data-variant="portrait">
+          <div class="credits-plate-frame">
+            <picture id="credits-plate-picture">
+              <source type="image/webp" srcset="./assets/credits-veezha-veera-360.webp 360w, ./assets/credits-veezha-veera-640.webp 640w, ./assets/credits-veezha-veera-960.webp 960w, ./assets/credits-veezha-veera-1280.webp 1280w" sizes="(max-width: 760px) min(84vw, 276px), 330px">
+              <img id="credits-plate-img" src="./assets/credits-veezha-veera-960.webp" width="960" height="1280" alt="Veezha Veera crimson-lit rain character poster for OM Chapter 1" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+          </div>
+          <figcaption class="credits-caption">
+            <span class="credits-caption-kicker" id="credits-caption-kicker">VEEZHA VEERA / ARTWORK STUDY</span>
+            <span class="credits-caption-text" id="credits-caption-text">Adapted promotional artwork · Unofficial visual interpretation</span>
+            <button id="open-credits-artwork" class="artwork-trigger credits-viewer-trigger" type="button">View study <span aria-hidden="true">&#8599;</span></button>
+          </figcaption>
         </figure>
         <dl class="credits-meta">
           <div><dt>Song credits</dt><dd>12</dd></div>
@@ -267,7 +349,7 @@
         <h3>Song credits</h3>
         <dl id="song-credits" class="credit-list"></dl>
         <details>
-          <summary>Film credits <span aria-hidden="true">+</span></summary>
+          <summary>Film crew <span aria-hidden="true">+</span></summary>
           <dl id="film-credits" class="credit-list"></dl>
         </details>
         <p class="credit-source">Song and film credits supplied by Divo Music.</p>
@@ -296,6 +378,7 @@
       </div>
       <div class="artwork-dialog-stage">
         <picture>
+          <source media="(max-width: 760px)" srcset="./assets/om-poster-640.webp" type="image/webp">
           <source srcset="./assets/om-poster.webp" type="image/webp">
           <img src="./assets/om-poster.jpg" width="1024" height="576" alt="Complete promotional poster for OM presented uncropped">
         </picture>

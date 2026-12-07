@@ -1,6 +1,17 @@
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
-export function createRainSystem(canvas, container, motionQuery) {
+export function createRainSystem(canvas, container, motionQuery, options = {}) {
+  if (!canvas || !container) {
+    return {
+      setIntensity() {},
+      pulse() {},
+      setScale() {},
+      setEnabled() {},
+      resize() {},
+      destroy() {},
+    }
+  }
+  const { getClipRect = null } = options
   const ctx = canvas.getContext('2d', { alpha: true })
   let width = 0
   let height = 0
@@ -15,10 +26,13 @@ export function createRainSystem(canvas, container, motionQuery) {
   let raf = 0
   let lastTime = 0
 
+  function isLowPower() {
+    return (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || Boolean(navigator.connection?.saveData)
+  }
+
   function targetCount() {
     const mobile = width < 760 || matchMedia('(pointer: coarse)').matches
-    const lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || navigator.connection?.saveData
-    if (mobile || lowPower) return 54
+    if (mobile || isLowPower()) return 54
     return Math.round(clamp((width * height) / 11500, 75, 165))
   }
 
@@ -41,7 +55,7 @@ export function createRainSystem(canvas, container, motionQuery) {
     const rect = container.getBoundingClientRect()
     width = Math.max(1, Math.round(rect.width))
     height = Math.max(1, Math.round(rect.height))
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    dpr = isLowPower() ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -65,6 +79,17 @@ export function createRainSystem(canvas, container, motionQuery) {
     const effective = clamp((intensity + boost * 0.32) * scale, 0, 1)
     const activeCount = Math.max(0, Math.round(drops.length * (0.28 + effective * 0.72)))
     ctx.clearRect(0, 0, width, height)
+    const clip = typeof getClipRect === 'function' ? getClipRect(width, height) : null
+    if (clip && (clip.width <= 1 || clip.height <= 1)) {
+      raf = requestAnimationFrame(tick)
+      return
+    }
+    ctx.save()
+    if (clip) {
+      ctx.beginPath()
+      ctx.rect(clip.x, clip.y, clip.width, clip.height)
+      ctx.clip()
+    }
     ctx.lineCap = 'round'
 
     // Batch background and foreground streaks into two draw calls for smooth 60fps rendering
@@ -92,6 +117,7 @@ export function createRainSystem(canvas, container, motionQuery) {
       }
       ctx.stroke()
     }
+    ctx.restore()
     raf = requestAnimationFrame(tick)
   }
 
@@ -111,22 +137,20 @@ export function createRainSystem(canvas, container, motionQuery) {
     }
   }
 
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(resize).observe(container)
-  } else {
-    window.addEventListener('resize', resize, { passive: true })
-  }
+  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null
+  if (resizeObserver) resizeObserver.observe(container)
+  else window.addEventListener('resize', resize, { passive: true })
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      sync()
-    }).observe(container)
-  }
+  const visibilityObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+        sync()
+      })
+    : null
+  visibilityObserver?.observe(container)
 
   document.addEventListener('visibilitychange', sync)
   motionQuery.addEventListener('change', sync)
-  resize()
 
   return {
     setIntensity(value) {
@@ -143,9 +167,15 @@ export function createRainSystem(canvas, container, motionQuery) {
       enabled = Boolean(value)
       sync()
     },
+    resize,
     destroy() {
       intensity = 0
       sync()
+      resizeObserver?.disconnect()
+      if (!resizeObserver) window.removeEventListener('resize', resize)
+      visibilityObserver?.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      motionQuery.removeEventListener('change', sync)
     },
   }
 }

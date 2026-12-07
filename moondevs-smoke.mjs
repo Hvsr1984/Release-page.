@@ -9,8 +9,10 @@ const app = await readFile('./src/app.js', 'utf8')
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
 assert.equal(new Set(ids).size, ids.length)
 for (const [,id] of app.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(id), id)
-assert.ok(html.includes('<video id="media"') && html.includes('id="video-file"'))
-assert.ok(!/youtube\.com/i.test(html+app))
+assert.ok(html.includes('<video id="media"') && html.includes('id="video-file"') && html.includes('id="entrance-recovery"'))
+assert.ok(!/youtube\.com|youtube-nocookie\.com/i.test(html))
+assert.equal((html.match(/<h1\b/g) || []).length, 1)
+assert.match(html, /<h1[^>]*id="entrance-title"/)
 assert.equal((html.match(/data-cue=/g) || []).length, chapters.length)
 chapters.forEach(({at},index) => {
   assert.equal(chapterAt(at),index)
@@ -24,7 +26,7 @@ cinematicCues.forEach(([seconds,strength], index) => {
   if (index) assert.ok(seconds - cinematicCues[index - 1][0] > .3)
 })
 assert.equal((html.match(/<video\b/g) || []).length, 1)
-assert.match(html, /<video[^>]*src="\.\/private-media\/veezha-veera\.mp4"[^>]*playsinline/)
+assert.match(html, /<video[^>]*data-src="\.\/private-media\/veezha-veera\.mp4"[^>]*playsinline/)
 assert.doesNotMatch(html, /<video[^>]*\b(autoplay|muted|controls|poster)\b/)
 assert.doesNotMatch(html, /id="forest"|id="official"/)
 assert.equal(songCredits.length,12)
@@ -35,7 +37,7 @@ const code=/<script>([\s\S]+?)<\/script>/.exec(offline)?.[1]
 assert.ok(code)
 new Script(code,{filename:'Blood-Wood-Preview.html'})
 assert.ok(offline.includes('data:image/webp;base64,'))
-assert.ok(offline.includes('data:image/png;base64,'))
+assert.ok(offline.includes('data:image/svg+xml;base64,'))
 assert.ok(!offline.includes('src="./src/'))
 const { createPreviewServer }=await import('./scripts/serve.mjs')
 const server=createPreviewServer()
@@ -49,10 +51,20 @@ try {
   assert.equal(await page.text(),html)
   for (const [file, mime] of [
     ['entrance-forest.webp', 'image/webp'],
+    ['entrance-forest-800.webp', 'image/webp'],
     ['om-poster.webp', 'image/webp'],
+    ['om-poster-640.webp', 'image/webp'],
     ['om-poster-mobile.webp', 'image/webp'],
     ['om-poster.jpg', 'image/jpeg'],
-    ['film-grain.png', 'image/png'],
+    ['chapter-01-the-entrance.webp', 'image/webp'],
+    ['chapter-02-the-blood-wood.webp', 'image/webp'],
+    ['chapter-03-the-storm.webp', 'image/webp'],
+    ['chapter-04-the-awakening.webp', 'image/webp'],
+    ['credits-veezha-veera-360.webp', 'image/webp'],
+    ['credits-veezha-veera-640.webp', 'image/webp'],
+    ['credits-veezha-veera-960.webp', 'image/webp'],
+    ['credits-veezha-veera-1280.webp', 'image/webp'],
+    ['film-grain.webp', 'image/webp'],
   ]) {
     const artwork=await fetch(base+'/assets/'+file)
     assert.equal(artwork.status,200)
@@ -60,6 +72,10 @@ try {
     assert.deepEqual(Buffer.from(await artwork.arrayBuffer()),await readFile('./assets/'+file))
   }
   assert.ok(html.includes('id="rain-canvas"') && html.includes('id="artwork-viewer"'))
+  const mediaStatusRes = await fetch(base + '/api/media-status')
+  assert.equal(mediaStatusRes.status, 200)
+  const mediaStatus = await mediaStatusRes.json()
+  assert.equal(Boolean(mediaStatus.localClipAvailable), Boolean(localClip))
   const partial=await fetch(base+'/private-media/veezha-veera.mp4',{headers:{Range:'bytes=0-43'}})
   assert.equal(partial.status,localClip ? 206 : 404)
   if (localClip) {

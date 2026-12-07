@@ -6,8 +6,13 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "node scripts/serve.mjs",
+    "start": "node scripts/preview-chrome.mjs",
     "lint": "node scripts/check.mjs",
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/serve.mjs dist"
+    "standalone": "node scripts/standalone.mjs",
+    "preview": "node scripts/serve.mjs dist",
+    "preview:check": "node scripts/preview-chrome.mjs --check",
+    "test": "node moondevs-smoke.mjs",
+    "test:regression": "node scripts/test-regression.mjs"
   }
 }

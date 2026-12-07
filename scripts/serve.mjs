@@ -12,6 +12,18 @@ export function createPreviewServer(directory = '.') {
   try {
     if (!['GET', 'HEAD'].includes(request.method)) return response.writeHead(405).end()
     const route = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+    if (route === '/api/media-status') {
+      const clipPath = resolve(mediaDir, 'veezha-veera.mp4')
+      const clipStat = await stat(clipPath).catch(error => (error.code === 'ENOENT' ? null : Promise.reject(error)))
+      const payload = JSON.stringify({
+        localClipAvailable: Boolean(clipStat?.isFile()),
+        localClipBytes: clipStat?.isFile() ? clipStat.size : null,
+        mode: clipStat?.isFile() ? 'local-direct' : 'official-fallback',
+      })
+      response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
+      if (request.method === 'HEAD') return response.end()
+      return response.end(payload)
+    }
     const isPrivateMedia = route.startsWith('/private-media/')
     const path = isPrivateMedia
       ? resolve(mediaDir, '.' + route.slice('/private-media'.length))

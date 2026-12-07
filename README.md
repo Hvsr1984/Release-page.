@@ -4,8 +4,8 @@
 
 A configuration-driven single-page release experience crafted for **The Moon Devs × Zone Studios AI-first developer challenge (Option 1: Release Page)** showcasing ***Veezha Veera***, a Tamil single from *OM – Chapter 1: Udhiram – The Blood Wood*.
 
-- **Live Preview (Baseline Deployed Version):** https://release-page-kappa.vercel.app/ *(pre-audit release deploy; serves the baseline UI and `vercel.json` Blob redirect prior to the `A01`–`A07` local improvements below, which await owner approval for public redeploy/hosting governance resolution)*
-- **Source Repository:** https://github.com/Hvsr1984/Release-page *(improved local workspace pending approval before commit/push)*
+- **Live Preview:** https://release-page-kappa.vercel.app/ *(previous performance-optimized build; latest local typography & viewport-framing refinement verified locally and awaiting approval before redeploying)*
+- **Source Repository:** https://github.com/Hvsr1984/Release-page *(latest refinement committed locally pending approval before push)*
 
 ---
 
@@ -58,6 +58,7 @@ npm run dev
 ## Documentation Index
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module graph, state machine, mobile control design, preload benchmark summary, and reuse guide.
+- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — Asset optimization, production bundling/fingerprinting, chapter thumbnail preloading, and Lighthouse benchmarks.
 - [`docs/MEDIA_PROVENANCE.md`](docs/MEDIA_PROVENANCE.md) — Complete file-by-file media inventory, `vercel.json` Blob governance status, and rights verification boundaries.
 - [`docs/SUBMISSION_REPORT.md`](docs/SUBMISSION_REPORT.md) — Audit resolution matrix (`A01`–`A07`), verified test/measurement matrix, and unverified constraints.
 - [`docs/INTERVIEW_PREP.md`](docs/INTERVIEW_PREP.md) — Technical & architectural walkthrough notes grounded in the repository.
@@ -70,6 +71,6 @@ npm run dev
   - **Google Antigravity** (codebase engineering, refactoring, test automation, headless Chromium CDP profiling & screenshot inspection).
   - **ChatGPT** (independent audit report [`Moon-Devs-Release-Audit.pdf`](../../Downloads/Moon-Devs-Release-Audit.pdf) used to identify findings `A01`–`A07`).
 - **Known limitations:**
-  - Headless Windows Chromium CDP telemetry & clean-checkout checks were verified locally; real physical mobile hardware (iOS Safari / Android Chrome), external CDN bandwidth throttling, and Lighthouse CLI audits were not executed locally.
-  - Because `ffmpeg`/`ffprobe` is not installed in this environment, MP4 box layout (`moov` @ tail offset `122,137,968`) was parsed directly in Node and visual states are documented via PNG screenshots rather than screencast video.
-  - All changes in this pass remain **local only** pending explicit approval before pushing to GitHub, modifying `vercel.json` / Vercel Blob assets, or redeploying.
+  - Headless Windows Chromium CDP telemetry, 11-viewport geometry assertions (`1920×1080` to `360×800`), throttled `200 KB/s` cold-cache tests, and clean-checkout checks were verified locally; real physical mobile hardware (iOS Safari / Android Chrome) was not tested directly.
+  - Because `ffmpeg`/`ffprobe` is not installed in this environment, MP4 box layout (`moov` @ tail offset `122,137,968`) was parsed directly in Node and visual states are verified via headless PNG screenshots.
+  - Latest UI/UX typography and viewport-framing changes remain **local only** (committed on local `main`) pending explicit user approval before pushing to GitHub or deploying over the live Vercel production URL.

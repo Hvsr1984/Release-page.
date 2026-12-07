@@ -325,10 +325,24 @@ export function initSite(config = releaseConfig) {
   if (!('IntersectionObserver' in window)) return
   const links = [...document.querySelectorAll('.site-header nav a')]
   const sections = links.map(link => document.querySelector(link.hash))
+  const headerEl = document.querySelector('.site-header')
+  let lastHeaderHeight = 56
   let frame = 0
   let previous = -1
   let cachedScrollable = 1
   let cachedTops = []
+
+  function syncHeaderHeight() {
+    if (!headerEl) return lastHeaderHeight
+    const rect = headerEl.getBoundingClientRect()
+    const next = Math.round(rect.height)
+    if (next > 0 && next !== lastHeaderHeight) {
+      lastHeaderHeight = next
+      document.documentElement.style.setProperty('--header-height', next + 'px')
+      cachedTops = []
+    }
+    return lastHeaderHeight
+  }
 
   function measureSections() {
     cachedScrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
@@ -355,7 +369,7 @@ export function initSite(config = releaseConfig) {
     if (!cachedTops.length) measureSections()
     const scrollProgress = Math.min(1, Math.max(0, window.scrollY / cachedScrollable))
     document.documentElement.style.setProperty('--scroll-progress', scrollProgress.toFixed(3))
-    const threshold = Math.min(210, window.innerHeight * .24)
+    const threshold = Math.min(180, Math.max(lastHeaderHeight + 28, window.innerHeight * .22))
     const viewThreshold = window.scrollY + threshold
     let index = 0
     for (let i = cachedTops.length - 1; i >= 0; i--) {
@@ -377,7 +391,7 @@ export function initSite(config = releaseConfig) {
     if (!frame) frame = requestAnimationFrame(updateNav)
   }
   window.addEventListener('scroll', () => queueNavUpdate(false), { passive: true })
-  window.addEventListener('resize', () => { cachedTops = []; if (window.scrollY > 1) queueNavUpdate(true) }, { passive: true })
+  window.addEventListener('resize', () => { cachedTops = []; syncHeaderHeight(); if (window.scrollY > 1) queueNavUpdate(true) }, { passive: true })
   document.querySelector('.credits details')?.addEventListener('toggle', () => { cachedTops = [] })
   updateNav()
 
@@ -387,8 +401,39 @@ export function initSite(config = releaseConfig) {
       entry.target.classList.add('entered-section')
       reveal.unobserve(entry.target)
     }
-  }, { threshold: .12 })
+  }, { threshold: .02 })
   document.querySelectorAll('.content-section').forEach(section => reveal.observe(section))
+
+  // Pre-warm editorial artwork on hover/focus and align anchor scrolling precisely below sticky header
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+  links.forEach(link => {
+    const warmEditorialImg = () => {
+      const targetImg = link.hash === '#credits'
+        ? document.getElementById('credits-plate-img')
+        : link.hash === '#release'
+          ? document.querySelector('.release-poster-frame img')
+          : null
+      if (targetImg && targetImg.loading === 'lazy') targetImg.loading = 'eager'
+    }
+    link.addEventListener('pointerenter', warmEditorialImg, { once: true })
+    link.addEventListener('focus', warmEditorialImg, { once: true })
+  })
+
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    const hash = anchor.getAttribute('href')
+    if (!hash || hash === '#') return
+    const target = hash === '#top' ? document.getElementById('journey') || document.body : document.querySelector(hash)
+    if (!target) return
+    anchor.addEventListener('click', event => {
+      event.preventDefault()
+      const headerHeight = syncHeaderHeight()
+      const targetY = hash === '#top' || hash === '#journey'
+        ? 0
+        : Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - headerHeight))
+      window.scrollTo({ top: targetY, behavior: motionQuery.matches ? 'auto' : 'smooth' })
+      if (location.hash !== hash) history.replaceState(null, '', hash)
+    })
+  })
 }
 
 function initCreditsArtwork(artConfig, openModal, viewerButton) {
